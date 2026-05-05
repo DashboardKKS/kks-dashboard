@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Dashboard</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e10;--s1:#18181c;--s2:#222228;--s3:#2c2c34;
+  --b1:rgba(255,255,255,0.08);--b2:rgba(255,255,255,0.14);
+  --t1:#f0f0f4;--t2:#9898a8;--t3:#5e5e72;
+  --ac:#c8f060;--ac2:#7c6ff7;--ac3:#f06090;--ac4:#60d0f0;
+  --red:#f05060;--amb:#f0b060;--teal:#40e0b0;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+
+/* LOGIN */
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999}
+.lbox{background:var(--s1);border:1px solid var(--b2);border-radius:16px;padding:40px 44px;width:360px;text-align:center}
+.ltitle{font-size:26px;font-weight:800;margin-bottom:4px}
+.ltitle span{color:var(--ac)}
+.lsub{font-size:12px;color:var(--t3);font-family:monospace;margin-bottom:28px}
+.llabel{font-size:11px;font-family:monospace;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;text-align:left;display:block;margin-bottom:5px}
+.linput{width:100%;padding:11px 14px;font-family:monospace;font-size:14px;background:var(--s2);border:1px solid var(--b2);color:var(--t1);border-radius:9px;outline:none;transition:border-color .15s;margin-bottom:14px}
+.linput:focus{border-color:var(--ac)}
+.lbtn{width:100%;padding:11px;font-size:14px;font-weight:700;background:var(--ac);color:#0e0e10;border:none;border-radius:9px;cursor:pointer;transition:background .15s;margin-bottom:8px}
+.lbtn:hover{background:#b8e050}
+.lerr{font-size:12px;color:var(--red);font-family:monospace;min-height:18px;margin-top:4px}
+.lhint{font-size:11px;color:var(--t3);font-family:monospace;margin-top:14px;line-height:1.6}
+.lpw-wrap{margin-top:18px;border-top:1px solid var(--b1);padding-top:14px}
+.lpw-toggle{font-size:12px;color:var(--t3);font-family:monospace;cursor:pointer;background:none;border:none;color:var(--t3)}
+.lpw-toggle:hover{color:var(--t2)}
+#pw-change-form{display:none;margin-top:10px}
+
+/* APP */
+#app{display:none;padding:18px 22px}
+
+/* HEADER */
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--b1);flex-wrap:wrap;gap:10px}
+.hdr h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.hdr h1 span{color:var(--ac)}
+.hdr p{font-size:11px;color:var(--t3);margin-top:2px;font-family:monospace}
+.hdr-btns{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn{font-size:12px;font-weight:600;padding:7px 13px;border-radius:8px;border:1px solid var(--b2);background:var(--s2);color:var(--t2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--s3);color:var(--t1)}
+.btn-g{background:var(--ac);color:#0e0e10;border-color:var(--ac)}
+.btn-g:hover{background:#b8e050}
+.btn-r{color:var(--red);border-color:rgba(240,80,80,.3)}
+.btn-r:hover{background:rgba(240,80,80,.1);color:var(--red)}
+
+/* DATE FILTER */
+.dfbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;background:var(--s1);border:1px solid var(--ac2);border-radius:10px;padding:9px 13px}
+.dflabel{font-size:10px;font-family:monospace;color:var(--ac2);text-transform:uppercase;letter-spacing:.05em}
+.qbtn{font-family:monospace;font-size:11px;font-weight:500;padding:4px 10px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t3);cursor:pointer;transition:all .15s;white-space:nowrap}
+.qbtn:hover{border-color:var(--ac2);color:var(--ac2)}
+.qbtn.on{background:rgba(124,111,247,.15);border-color:var(--ac2);color:var(--ac2);font-weight:700}
+.dsep{color:var(--t3);font-size:12px;font-family:monospace}
+.dperiod{font-size:11px;font-family:monospace;color:var(--ac2);font-weight:700;background:rgba(124,111,247,.1);padding:3px 8px;border-radius:5px;white-space:nowrap;display:none}
+
+/* GLOBAL FILTERS */
+.gfbar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center;background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:8px 12px}
+.gflabel{font-size:10px;font-family:monospace;color:var(--t3);text-transform:uppercase;letter-spacing:.05em}
+select,input[type=text],input[type=number],input[type=date],textarea{font-family:monospace;font-size:12px;background:var(--s2);border:1px solid var(--b2);color:var(--t2);border-radius:7px;padding:6px 10px;outline:none;transition:border-color .15s}
+select:focus,input:focus,textarea:focus{border-color:var(--ac);color:var(--t1)}
+select{cursor:pointer}
+#fc{font-size:11px;font-family:monospace;color:var(--t3);margin-left:2px}
+
+/* TABS */
+.tabs{display:flex;gap:3px;margin-bottom:16px;background:var(--s1);border-radius:10px;padding:4px;width:fit-content;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:600;padding:6px 12px;border-radius:7px;border:none;background:transparent;color:var(--t3);cursor:pointer;transition:all .15s}
+.tab.on{background:var(--s3);color:var(--t1)}
+.tab:hover:not(.on){color:var(--t2)}
+.page{display:none}
+.page.on{display:block}
+
+/* STATS */
+.srow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.scard{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:13px}
+.slabel{font-size:10px;font-family:monospace;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.sval{font-size:20px;font-weight:800;letter-spacing:-1px}
+.ssub{font-size:11px;color:var(--t3);margin-top:3px;font-family:monospace}
+.cgreen{color:var(--ac)}
+
+/* CHART CARDS */
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:16px}
+.cc{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:16px}
+.ct{font-size:13px;font-weight:700;margin-bottom:3px}
+.cs{font-size:10px;color:var(--t3);font-family:monospace;margin-bottom:14px}
+.blist{display:flex;flex-direction:column;gap:8px}
+.bi{display:flex;flex-direction:column;gap:3px}
+.bh{display:flex;justify-content:space-between}
+.bn{font-size:12px;font-weight:600}
+.bv{font-size:12px;font-family:monospace;color:var(--t2)}
+.btrack{height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.bfill{height:100%;border-radius:3px;transition:width .6s ease}
+
+/* TREND */
+.tbars{display:flex;align-items:flex-end;gap:3px;height:80px;margin-top:8px}
+.tbw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0}
+.tbar{width:100%;border-radius:3px 3px 0 0;min-height:2px;cursor:pointer}
+.tbar:hover{filter:brightness(1.3)}
+.tval{font-size:8px;font-family:monospace;color:var(--t3);white-space:nowrap}
+.tlab{font-size:9px;font-family:monospace;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:center}
+.tlabs{display:flex;gap:3px;margin-top:3px}
+
+/* TAGS */
+.ptag{font-size:10px;font-weight:700;font-family:monospace;padding:2px 7px;border-radius:4px;display:inline-block;white-space:nowrap}
+.pig{background:rgba(240,96,144,.15);color:#f06090}
+.ptt{background:rgba(96,208,240,.15);color:#60d0f0}
+.pyt{background:rgba(240,80,80,.15);color:#f05060}
+.pfb{background:rgba(124,111,247,.15);color:#7c6ff7}
+.ftag{font-size:10px;font-weight:700;font-family:monospace;padding:2px 7px;border-radius:4px;background:var(--s3);color:var(--t2);display:inline-block;white-space:nowrap}
+.atag{font-size:10px;font-weight:700;font-family:monospace;padding:2px 7px;border-radius:4px;display:inline-block;white-space:nowrap}
+.irbadge{display:inline-block;font-size:10px;font-weight:700;font-family:monospace;padding:2px 7px;border-radius:4px}
+.irhi{background:rgba(200,240,96,.15);color:var(--ac)}
+.irmi{background:rgba(240,176,96,.15);color:var(--amb)}
+.irlo{background:rgba(240,80,80,.12);color:var(--red)}
+
+/* TABLE */
+.twrap{background:var(--s1);border:1px solid var(--b1);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.tbar2{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--b1);flex-wrap:wrap;gap:7px}
+.ttitle{font-size:14px;font-weight:700}
+.tfilters{display:flex;gap:6px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+th{font-size:10px;font-family:monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);padding:8px 10px;text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--t2)}
+td{font-size:12px;padding:9px 10px;border-bottom:1px solid var(--b1);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+.kc{font-family:monospace;font-size:12px}
+
+/* TRAINER */
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:16px}
+.tcard{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.tcard:hover{border-color:var(--b2);background:var(--s2)}
+.tcard.sel{border-color:var(--ac)}
+.tavatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-bottom:8px}
+.tname{font-size:13px;font-weight:700;margin-bottom:2px}
+.tposts{font-size:10px;color:var(--t3);font-family:monospace;margin-bottom:8px}
+.tkpis{display:flex;flex-direction:column;gap:3px}
+.tkpi{display:flex;justify-content:space-between}
+.klab{font-size:10px;color:var(--t3)}
+.kval{font-size:10px;font-family:monospace;font-weight:600}
+.bbadge{font-size:9px;font-weight:700;font-family:monospace;padding:2px 7px;border-radius:4px;background:rgba(200,240,96,.12);color:var(--ac);border:1px solid rgba(200,240,96,.25);position:absolute;top:9px;right:9px}
+
+/* CLUSTER */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:16px}
+.ccard{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:15px}
+.chdr{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.cdot{width:9px;height:9px;border-radius:50%}
+.ctitle{font-size:13px;font-weight:700}
+.ccnt{font-size:10px;font-family:monospace;color:var(--t3);margin-left:auto}
+.ckpis{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.ckpi{background:var(--s2);border-radius:7px;padding:8px 10px}
+.cklab{font-size:10px;font-family:monospace;color:var(--t3);margin-bottom:2px}
+.ckval{font-size:15px;font-weight:800}
+.crow2{display:flex;justify-content:space-between;margin-bottom:3px}
+.crn{font-size:11px;color:var(--t2)}
+.crv{font-size:11px;font-family:monospace;color:var(--t3)}
+
+/* EXERCISE */
+.egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.ecard{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:13px}
+.ename{font-size:13px;font-weight:700;margin-bottom:5px}
+.estats{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.estat{font-size:11px;font-family:monospace;color:var(--t3)}
+.estat span{color:var(--t2);font-weight:600}
+.ebar{height:4px;background:var(--s3);border-radius:2px;overflow:hidden}
+.efill{height:100%;border-radius:2px}
+
+/* FORM */
+.fwrap{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:18px;margin-bottom:14px}
+.ftitle{font-size:14px;font-weight:700;margin-bottom:13px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fsub{font-size:11px;color:var(--t3);font-weight:400;font-family:monospace}
+.fg4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.fg3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.fg5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ff{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:10px;font-family:monospace;color:var(--t3);text-transform:uppercase;letter-spacing:.05em}
+input[type=text],input[type=number],input[type=date]{width:100%;padding:8px 10px}
+select{width:100%;padding:8px 10px}
+textarea{width:100%;padding:8px 10px;resize:vertical;min-height:65px}
+.factions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+
+/* DICTATE */
+.dictwrap{background:var(--s2);border:1px dashed var(--ac2);border-radius:9px;padding:11px;margin-bottom:9px}
+.dicthead{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.dicttitle{font-size:12px;font-weight:700;color:var(--ac2);font-family:monospace}
+.dicthint{font-size:11px;color:var(--t3)}
+.dictout{font-size:13px;color:var(--t2);font-style:italic;min-height:18px;line-height:1.5}
+.dictst{font-size:11px;font-family:monospace;margin-top:4px}
+.st-idle{color:var(--t3)}
+.st-rec{color:var(--red)}
+.st-done{color:var(--ac)}
+.bmicbtn{background:var(--s2);border:1px solid var(--ac2);color:var(--ac2);font-size:14px;padding:7px 11px;border-radius:8px;cursor:pointer}
+.bmicbtn.rec{background:rgba(240,80,80,.15);border-color:var(--red);color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* IMPORT */
+.ibox{background:var(--s2);border:2px dashed var(--b2);border-radius:10px;padding:22px;text-align:center;cursor:pointer;margin-bottom:11px;transition:border-color .2s}
+.ibox:hover,.ibox.dov{border-color:var(--ac)}
+.iicon{font-size:26px;margin-bottom:6px}
+.ititle{font-size:14px;font-weight:700;margin-bottom:3px}
+.ihint{font-size:12px;color:var(--t3);font-family:monospace;line-height:1.6}
+.iprev{background:var(--s3);border-radius:8px;padding:11px;margin-bottom:9px;display:none}
+.iprevt{font-size:12px;font-weight:700;margin-bottom:7px;color:var(--ac)}
+.ilog{font-size:11px;font-family:monospace;color:var(--t3);margin-top:7px;line-height:1.8}
+.lok{color:var(--ac)}
+.lwarn{color:var(--amb)}
+.lerr2{color:var(--red)}
+.fmap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:9px}
+.mr{display:flex;flex-direction:column;gap:3px}
+.mrl{font-size:10px;font-family:monospace;color:var(--t3);text-transform:uppercase;letter-spacing:.05em}
+
+/* SECTION */
+.shdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:7px}
+.stitle{font-size:14px;font-weight:700}
+.shint{font-size:11px;color:var(--t3);font-family:monospace}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ac);color:#0e0e10;font-size:13px;font-weight:700;padding:9px 17px;border-radius:8px;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:9998}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.terr{background:var(--red);color:#fff}
+
+.empty{text-align:center;padding:36px;color:var(--t3);font-family:monospace;font-size:13px}
+.divider{height:1px;background:var(--b1);margin:14px 0}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lbox" style="width:420px">
+    <div class="ltitle">Social <span>Dashboard</span></div>
+    <div class="lsub">KopfKoerperSchule - Social Media Analytics</div>
+    <label class="llabel">Passwort</label>
+    <input class="linput" type="password" id="pw" placeholder="Passwort eingeben...">
+    <button class="lbtn" id="loginbtn">Einloggen</button>
+    <div class="lerr" id="lerr"></div>
+    <div class="lhint">Vergessen? Wende dich an deine Administratorin.</div>
+    <div class="lpw-wrap">
+      <button class="lpw-toggle" onclick="togglePwForm()">Passwort aendern</button>
+      <div id="pw-change-form">
+        <div style="margin-top:10px">
+          <label class="llabel">Aktuelles Passwort</label>
+          <input class="linput" type="password" id="pwold" placeholder="Aktuell...">
+          <label class="llabel">Neues Passwort (min. 6 Zeichen)</label>
+          <input class="linput" type="password" id="pwnew1" placeholder="Neu...">
+          <label class="llabel">Wiederholen</label>
+          <input class="linput" type="password" id="pwnew2" placeholder="Bestaetigen...">
+          <button class="lbtn" onclick="changePw()">Passwort aendern</button>
+          <div class="lerr" id="pwerr"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP SCREEN: Google Sheets URL -->
+<div id="setup-screen" style="position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:9998">
+  <div class="lbox" style="width:460px">
+    <div class="ltitle" style="font-size:20px">Einmalige <span>Einrichtung</span></div>
+    <div class="lsub">Google Sheets URL eintragen</div>
+    <div style="background:var(--s2);border-radius:9px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--t2);font-family:monospace;line-height:1.8;text-align:left">
+      1. sheets.google.com - neues Sheet anlegen<br>
+      2. Tab umbenennen in: <b style="color:var(--ac)">Posts</b><br>
+      3. Erweiterungen - Apps Script - Code einfuegen<br>
+      4. Bereitstellen - Web-App - URL kopieren<br>
+      <span style="color:var(--t3);font-size:11px">Den Script-Code findest du in der Anleitung.</span>
+    </div>
+    <label class="llabel">Google Apps Script URL</label>
+    <input class="linput" type="text" id="gs-url-input" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px">
+    <button class="lbtn" onclick="saveGsUrl()">Verbinden und loslegen</button>
+    <div class="lerr" id="setup-err"></div>
+    <div style="margin-top:12px">
+      <button onclick="skipSetup()" style="background:none;border:none;color:var(--t3);font-size:12px;font-family:monospace;cursor:pointer;text-decoration:underline">Ohne Google Sheets fortfahren (nur lokale Speicherung)</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="hdr">
+  <div>
+    <h1>Social <span>Dashboard</span></h1>
+    <p>trainer - altersgruppen - formate - performance</p>
+  </div>
+  <div class="hdr-btns">
+    <button class="btn" onclick="doExport()">Export CSV</button>
+    <button class="btn" onclick="go('import')">Import</button>
+    <button class="btn" onclick="gsLoadAll()" title="Daten aus Google Sheets neu laden" style="color:var(--ac4);border-color:rgba(96,208,240,.3)">&#8635; Sync</button>
+    <button class="btn btn-g" onclick="go('eintragen')">+ Post eintragen</button>
+    <button class="btn" onclick="clearAllData()" style="color:var(--red);border-color:rgba(240,80,80,.3)">Daten loeschen</button>
+    <button class="btn" onclick="resetGsUrl()" style="color:var(--t3)" title="Google Sheets URL aendern">&#9881; Sheets</button>
+    <button class="btn" onclick="doLogout()">Ausloggen</button>
+  </div>
+</div>
+<div style="text-align:right;padding:0 0 8px;font-size:11px;font-family:monospace" id="gs-status"></div>
+  </div>
+</div>
+
+<!-- DATE FILTER -->
+<div class="dfbar">
+  <span class="dflabel">Zeitraum:</span>
+  <button class="qbtn" id="qb-tm" onclick="qDate('thismonth',this)">Dieser Monat</button>
+  <button class="qbtn" id="qb-lm" onclick="qDate('lastmonth',this)">Letzter Monat</button>
+  <button class="qbtn" id="qb-3" onclick="qDate('last3',this)">Letzte 3 Monate</button>
+  <button class="qbtn" id="qb-6" onclick="qDate('last6',this)">Letzte 6 Monate</button>
+  <button class="qbtn" id="qb-y" onclick="qDate('year',this)">Dieses Jahr</button>
+  <span class="dsep">oder</span>
+  <input type="date" id="dfrom" onchange="filt()" style="width:134px">
+  <span class="dsep">-</span>
+  <input type="date" id="dto" onchange="filt()" style="width:134px">
+  <button class="btn" onclick="clearDate()" style="padding:5px 9px;font-size:11px;color:var(--ac2);border-color:rgba(124,111,247,.3)">x Datum</button>
+  <span class="dperiod" id="dperiod"></span>
+</div>
+
+<!-- GLOBAL FILTERS -->
+<div class="gfbar">
+  <span class="gflabel">Filter:</span>
+  <select id="gft" onchange="filt()"><option value="">Alle Trainer</option></select>
+  <select id="gfp" onchange="filt()">
+    <option value="">Alle Plattformen</option>
+    <option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Facebook</option>
+  </select>
+  <select id="gff" onchange="filt()">
+    <option value="">Alle Formate</option>
+    <option>Reel / Kurzvideo</option><option>Bild / Foto</option><option>Karussell</option><option>Story</option>
+  </select>
+  <select id="gfa" onchange="filt()">
+    <option value="">Alle Altersgruppen</option>
+    <option value="u3">U3 (unter 3)</option><option value="kiga">Kindergarten</option>
+    <option value="schule">Schulkinder</option><option value="teen">Teenager</option>
+    <option value="erwachsen">Erwachsene</option><option value="gemischt">Gemischt</option>
+  </select>
+  <input type="text" id="gfs" placeholder="Uebung / Inhalt suchen..." oninput="filt()" style="width:160px">
+  <button class="btn" onclick="resetFilt()" style="padding:5px 9px;font-size:11px">x Reset</button>
+  <span id="fc"></span>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" onclick="go('overview')">Uebersicht</button>
+  <button class="tab" onclick="go('cluster')">Altersgruppen</button>
+  <button class="tab" onclick="go('trainer')">Trainer</button>
+  <button class="tab" onclick="go('posts')">Alle Posts</button>
+  <button class="tab" onclick="go('uebungen')">Uebungen</button>
+  <button class="tab" onclick="go('eintragen')">+ Eintragen</button>
+  <button class="tab" onclick="go('import')">Import</button>
+</div>
+
+<!-- OVERVIEW -->
+<div class="page on" id="page-overview">
+  <div class="srow" id="srow"></div>
+  <div class="cc" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:7px;margin-bottom:3px">
+      <div><div class="ct">Verlauf im Zeitraum</div><div class="cs">Kennzahl je Zeiteinheit</div></div>
+      <div style="display:flex;gap:6px">
+        <select id="tm" onchange="renderTrend()" style="font-size:11px;padding:4px 8px">
+          <option value="reach">Reichweite</option><option value="posts">Anzahl Posts</option>
+          <option value="likes">Likes</option><option value="saves">Saves</option><option value="ir">IR%</option>
+        </select>
+        <select id="tg" onchange="renderTrend()" style="font-size:11px;padding:4px 8px">
+          <option value="month">Monatsweise</option><option value="week">Wochenweise</option>
+        </select>
+      </div>
+    </div>
+    <div class="tbars" id="tbars"></div>
+    <div class="tlabs" id="tlabs"></div>
+  </div>
+  <div class="crow">
+    <div class="cc"><div class="ct">O Reichweite pro Format</div><div class="cs">Welches Format performt am besten?</div><div class="blist" id="ov-fr"></div></div>
+    <div class="cc"><div class="ct">O Reichweite pro Plattform</div><div class="cs">Wo habt ihr die groesste Reichweite?</div><div class="blist" id="ov-pr"></div></div>
+  </div>
+  <div class="crow">
+    <div class="cc"><div class="ct">O Interaktionsrate pro Format</div><div class="cs">(Likes+Komm+Saves+Shares) / Reichweite x 100</div><div class="blist" id="ov-fir"></div></div>
+    <div class="cc"><div class="ct">O Interaktionsrate pro Plattform</div><div class="cs">Engagement-Qualitaet je Kanal</div><div class="blist" id="ov-pir"></div></div>
+  </div>
+  <div class="crow">
+    <div class="cc"><div class="ct">O Reichweite pro Altersgruppe</div><div class="cs">Welche Zielgruppe zieht am meisten?</div><div class="blist" id="ov-ar"></div></div>
+    <div class="cc"><div class="ct">Posts pro Trainer</div><div class="cs">Aktivitaet im Zeitraum</div><div class="blist" id="ov-tp"></div></div>
+  </div>
+</div>
+
+<!-- CLUSTER -->
+<div class="page" id="page-cluster">
+  <div class="shdr"><div class="stitle">Cluster nach Altersgruppe</div><div class="shint">O-Werte aus gefiltertem Datensatz</div></div>
+  <div class="cgrid" id="cgrid"></div>
+  <div class="crow">
+    <div class="cc"><div class="ct">Format-Mix je Altersgruppe</div><div class="cs">Welches Format dominiert wo?</div><div id="afm"></div></div>
+    <div class="cc"><div class="ct">Interaktionsrate je Altersgruppe</div><div class="cs">Engagement-Qualitaet im Vergleich</div><div class="blist" id="air"></div></div>
+  </div>
+</div>
+
+<!-- TRAINER -->
+<div class="page" id="page-trainer">
+  <div class="shdr"><div class="stitle">Trainer im Vergleich</div><div class="shint">Klick auf Karte fuer Details</div></div>
+  <div class="tgrid" id="tgrid"></div>
+  <div id="tdetail"></div>
+</div>
+
+<!-- POSTS -->
+<div class="page" id="page-posts">
+  <div class="twrap">
+    <div class="tbar2">
+      <div class="ttitle">Alle Posts <span id="pcnt" style="font-size:11px;color:var(--t3);font-family:monospace;margin-left:6px"></span></div>
+      <div class="tfilters">
+        <select id="sortf" onchange="renderTable()">
+          <option value="date">Sortierung: Datum</option><option value="reach">Reichweite</option>
+          <option value="ir">IR%</option><option value="likes">Likes</option><option value="saves">Saves</option>
+        </select>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table><thead><tr>
+        <th onclick="sortBy('date')">Datum</th><th>Trainer</th><th>Plattform</th><th>Format</th>
+        <th>Altersgruppe</th><th>Uebung / Inhalt</th>
+        <th onclick="sortBy('reach')">Reichweite</th><th onclick="sortBy('likes')">Likes</th>
+        <th>Komm.</th><th onclick="sortBy('saves')">Saves</th><th>Shares</th><th onclick="sortBy('ir')">IR%</th><th></th>
+      </tr></thead>
+      <tbody id="ptbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- UEBUNGEN -->
+<div class="page" id="page-uebungen">
+  <div class="shdr"><div class="stitle">Uebungen / Inhalte Performance</div><div class="shint">Sortiert nach O Reichweite</div></div>
+  <div class="egrid" id="egrid"></div>
+</div>
+
+<!-- EINTRAGEN -->
+<div class="page" id="page-eintragen">
+  <div class="fwrap">
+    <div class="ftitle">Neuen Post eintragen <span class="fsub">* = Pflichtfeld</span></div>
+    <details style="margin-bottom:11px">
+      <summary style="font-size:12px;color:var(--t3);font-family:monospace;cursor:pointer">Diktat-Funktion (optional - Chrome empfohlen)</summary>
+      <div class="dictwrap" style="margin-top:8px">
+        <div class="dicthead">
+          <button class="bmicbtn" id="micbtn" onclick="toggleDict()">Mikro</button>
+          <div><div class="dicttitle">Diktat</div><div class="dicthint">Mikrofon - sprechen - Text landet in Videobeschreibung</div></div>
+        </div>
+        <div class="dictout" id="dictout">Noch nichts diktiert...</div>
+        <div class="dictst st-idle" id="dictst">Bereit</div>
+      </div>
+    </details>
+    <div class="fg4">
+      <div class="ff"><label class="fl">Datum *</label><input type="date" id="fd"></div>
+      <div class="ff"><label class="fl">Trainer *</label><select id="ftr"><option value="">Bitte waehlen</option></select></div>
+      <div class="ff"><label class="fl">Plattform *</label>
+        <select id="fpl"><option value="">Bitte waehlen</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Facebook</option></select></div>
+      <div class="ff"><label class="fl">Format *</label>
+        <select id="ffo"><option value="">Bitte waehlen</option><option>Reel / Kurzvideo</option><option>Bild / Foto</option><option>Karussell</option><option>Story</option></select></div>
+    </div>
+    <div class="fg3">
+      <div class="ff"><label class="fl">Altersgruppe *</label>
+        <select id="fag"><option value="">Bitte waehlen</option>
+          <option value="u3">U3 - unter 3 Jahre</option><option value="kiga">Kindergarten (3-6 J.)</option>
+          <option value="schule">Schulkinder (6-12 J.)</option><option value="teen">Teenager (12-18 J.)</option>
+          <option value="erwachsen">Erwachsene (18+)</option><option value="gemischt">Gemischt / Alle</option>
+        </select></div>
+      <div class="ff"><label class="fl">Uebung / Was wird gezeigt? *</label><input type="text" id="fex" placeholder="z.B. Kniebeugen..."></div>
+      <div class="ff"><label class="fl">Caption / Stichworte</label><input type="text" id="fca" placeholder="Hashtags, Themen..."></div>
+    </div>
+    <div class="ff" style="margin-bottom:10px">
+      <label class="fl">Videobeschreibung (optional)</label>
+      <textarea id="fde" placeholder="Was passiert im Video? Uebungsausfuehrung, Setting, Stimmung..."></textarea>
+    </div>
+    <div class="fg5">
+      <div class="ff"><label class="fl">Reichweite</label><input type="number" id="fre" placeholder="0" min="0"></div>
+      <div class="ff"><label class="fl">Likes</label><input type="number" id="fli" placeholder="0" min="0"></div>
+      <div class="ff"><label class="fl">Kommentare</label><input type="number" id="fco" placeholder="0" min="0"></div>
+      <div class="ff"><label class="fl">Saves</label><input type="number" id="fsa" placeholder="0" min="0"></div>
+      <div class="ff"><label class="fl">Shares</label><input type="number" id="fsh" placeholder="0" min="0"></div>
+    </div>
+    <div class="factions">
+      <button class="btn" onclick="clearF()">Leeren</button>
+      <button class="btn btn-g" onclick="addPost()">Post speichern</button>
+    </div>
+  </div>
+  <div class="fwrap">
+    <div class="ftitle">Trainer verwalten</div>
+    <div style="display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap">
+      <div class="ff" style="flex:1;min-width:130px"><label class="fl">Name</label><input type="text" id="ntn" placeholder="Trainer-Name"></div>
+      <div class="ff" style="width:80px"><label class="fl">Kuerzel</label><input type="text" id="nti" placeholder="AM" maxlength="3"></div>
+      <div class="ff" style="width:100px"><label class="fl">Farbe</label>
+        <select id="ntc"><option value="ac">Gruen</option><option value="ac2">Lila</option><option value="ac3">Pink</option><option value="ac4">Blau</option><option value="amb">Amber</option><option value="red">Rot</option><option value="teal">Teal</option></select>
+      </div>
+      <button class="btn btn-g" onclick="addTrainer()">+ Hinzufuegen</button>
+    </div>
+    <div id="tlist" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- IMPORT -->
+<div class="page" id="page-import">
+  <div class="fwrap">
+    <div class="ftitle">Daten importieren <span class="fsub">Instagram - Facebook - YouTube - TikTok - eigenes CSV</span></div>
+    <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="btn" id="it-meta" onclick="setIM('meta',this)">Instagram / Facebook (Meta)</button>
+      <button class="btn" id="it-yt" onclick="setIM('yt',this)">YouTube Studio</button>
+      <button class="btn" id="it-tt" onclick="setIM('tt',this)">TikTok Analytics</button>
+      <button class="btn" id="it-own" onclick="setIM('own',this)">Eigenes CSV</button>
+    </div>
+    <div id="iinstr" style="background:var(--s3);border-radius:8px;padding:11px;margin-bottom:13px;font-size:12px;font-family:monospace;line-height:1.9;color:var(--t2)"></div>
+    <div class="ibox" id="idrop" onclick="document.getElementById('ifile').click()"
+         ondragover="event.preventDefault();this.classList.add('dov')"
+         ondragleave="this.classList.remove('dov')"
+         ondrop="onDrop(event)">
+      <div class="iicon">Datei</div>
+      <div class="ititle">CSV-Datei hierher ziehen oder klicken</div>
+      <div class="ihint">Unterstuetzte Formate: .csv (UTF-8 oder Excel-Export)</div>
+    </div>
+    <input type="file" id="ifile" accept=".csv,text/csv" style="display:none" onchange="onFile(event)">
+    <div id="imapwrap" style="display:none">
+      <div class="divider"></div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:9px">Spalten zuordnen</div>
+      <div style="font-size:11px;color:var(--t3);font-family:monospace;margin-bottom:11px">Weise den Spalten deiner CSV die richtigen Felder zu:</div>
+      <div class="fmap" id="imap"></div>
+      <div class="fg2" style="margin-top:9px">
+        <div class="ff"><label class="fl">Standard-Trainer (falls Spalte fehlt)</label><select id="idft"><option value="">- kein Standard -</option></select></div>
+        <div class="ff"><label class="fl">Standard-Altersgruppe</label>
+          <select id="idfa"><option value="">- kein Standard -</option>
+            <option value="u3">U3</option><option value="kiga">Kindergarten</option>
+            <option value="schule">Schulkinder</option><option value="teen">Teenager</option>
+            <option value="erwachsen">Erwachsene</option><option value="gemischt">Gemischt</option>
+          </select></div>
+      </div>
+      <div class="iprev" id="iprev"><div class="iprevt" id="iprevt">Vorschau</div>
+        <div style="overflow-x:auto"><table><thead id="iph"></thead><tbody id="ipb"></tbody></table></div>
+      </div>
+      <div class="ilog" id="ilog"></div>
+      <div class="factions" style="margin-top:9px">
+        <button class="btn" onclick="resetImp()">Zuruecksetzen</button>
+        <button class="btn btn-g" onclick="doImport()">Daten importieren</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+<div class="toast" id="toast"></div>
+
+<script>
+// AUTH
+var PW = 'dashboard2025';
+function togglePwForm() {
+  var f = document.getElementById('pw-change-form');
+  f.style.display = f.style.display === 'block' ? 'none' : 'block';
+}
+document.getElementById('loginbtn').onclick = function() { doLogin(); };
+document.getElementById('pw').onkeydown = function(e) { if (e.key === 'Enter') doLogin(); };
+function doLogin() {
+  var v = document.getElementById('pw').value;
+  if (v === PW) {
+    document.getElementById('login').style.display = 'none';
+    loadGsUrl();
+    if (!GS_URL) {
+      document.getElementById('setup-screen').style.display = 'flex';
+    } else {
+      document.getElementById('app').style.display = 'block';
+      init();
+    }
+  } else {
+    var err = document.getElementById('lerr');
+    err.textContent = 'Falsches Passwort.';
+    document.getElementById('pw').value = '';
+    setTimeout(function() { err.textContent = ''; }, 3000);
+  }
+}
+function changePw() {
+  var o = document.getElementById('pwold').value;
+  var n1 = document.getElementById('pwnew1').value;
+  var n2 = document.getElementById('pwnew2').value;
+  var err = document.getElementById('pwerr');
+  if (o !== PW) { err.textContent = 'Aktuelles Passwort falsch.'; return; }
+  if (n1.length < 6) { err.textContent = 'Mind. 6 Zeichen.'; return; }
+  if (n1 !== n2) { err.textContent = 'Passwoerter stimmen nicht ueberein.'; return; }
+  PW = n1;
+  err.style.color = '#c8f060';
+  err.textContent = 'Passwort geaendert!';
+  document.getElementById('pwold').value = '';
+  document.getElementById('pwnew1').value = '';
+  document.getElementById('pwnew2').value = '';
+}
+function doLogout() {
+  document.getElementById('login').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('pw').value = '';
+}
+
+// DATA
+var COLS = { ac:'#c8f060', ac2:'#7c6ff7', ac3:'#f06090', ac4:'#60d0f0', amb:'#f0b060', red:'#f05060', teal:'#40e0b0' };
+var ALAB = { u3:'U3 (<3J.)', kiga:'Kindergarten', schule:'Schulkinder', teen:'Teenager', erwachsen:'Erwachsene', gemischt:'Gemischt' };
+var ACOL = { u3:'#ff9f60', kiga:'#60d0f0', schule:'#c8f060', teen:'#7c6ff7', erwachsen:'#f06090', gemischt:'#9898a8' };
+var PLATS = ['Instagram','TikTok','YouTube','Facebook'];
+var FMTS = ['Reel / Kurzvideo','Bild / Foto','Karussell','Story'];
+var FCOLS = ['ac','ac2','ac3','ac4'];
+var PCOLS = ['ac3','ac4','red','ac2'];
+
+var trainers = [
+  {id:1,name:'Tayfun',init:'TA',col:'ac'},
+  {id:2,name:'Nico',init:'NL',col:'ac2'},
+  {id:3,name:'Marie',init:'MB',col:'ac3'},
+  {id:4,name:'Kevin',init:'KB',col:'ac4'},
+  {id:5,name:'Chris',init:'CD',col:'amb'},
+  {id:6,name:'Olga',init:'OP',col:'teal'},
+  {id:7,name:'Marc',init:'MS',col:'red'}
+];
+var posts = [];
+var nextPid = 1, nextTid = 8;
+var fp = posts.slice();
+var selT = null, sField = 'date', sDir = 'desc';
+
+// HELPERS
+function fmt(n) {
+  if (!n) return '0';
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+  return '' + n;
+}
+function pct(a,b) { return b ? Math.round(a/b*100) : 0; }
+function avg(arr, fn) { return arr.length ? Math.round(arr.reduce(function(s,x){ return s+(fn(x)||0); },0)/arr.length) : 0; }
+function ir(p) { return p.re > 0 ? ((p.li+p.co+p.sa+p.sh)/p.re*100).toFixed(2) : '0.00'; }
+function irN(p) { return p.re > 0 ? (p.li+p.co+p.sa+p.sh)/p.re*100 : 0; }
+function avgIR(arr) { return arr.length ? (arr.reduce(function(s,p){ return s+irN(p); },0)/arr.length).toFixed(2) : '0.00'; }
+function col(k) { return COLS[k] || COLS.ac; }
+function getTr(id) { for(var i=0;i<trainers.length;i++) if(trainers[i].id===id) return trainers[i]; return null; }
+function alab(k) { return ALAB[k] || k; }
+function acol(k) { return ACOL[k] || '#888'; }
+function irBadge(v) {
+  var n = parseFloat(v);
+  var cls = n >= 5 ? 'irhi' : n >= 2 ? 'irmi' : 'irlo';
+  return '<span class="irbadge ' + cls + '">' + v + '%</span>';
+}
+function pTag(pl) {
+  var cls = {Instagram:'pig',TikTok:'ptt',YouTube:'pyt',Facebook:'pfb'};
+  return '<span class="ptag ' + (cls[pl]||'') + '">' + pl + '</span>';
+}
+function aTag(k) {
+  var c = acol(k);
+  return '<span class="atag" style="background:' + c + '18;color:' + c + '">' + alab(k) + '</span>';
+}
+
+// DATE FILTER
+function qDate(mode, btn) {
+  var now = new Date();
+  var from, to = now.toISOString().substr(0,10);
+  if (mode === 'thismonth') {
+    from = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-01';
+  } else if (mode === 'lastmonth') {
+    var d1 = new Date(now.getFullYear(), now.getMonth()-1, 1);
+    var d2 = new Date(now.getFullYear(), now.getMonth(), 0);
+    from = d1.toISOString().substr(0,10);
+    to = d2.toISOString().substr(0,10);
+  } else if (mode === 'last3') {
+    var d = new Date(now); d.setMonth(d.getMonth()-3);
+    from = d.toISOString().substr(0,10);
+  } else if (mode === 'last6') {
+    var d = new Date(now); d.setMonth(d.getMonth()-6);
+    from = d.toISOString().substr(0,10);
+  } else if (mode === 'year') {
+    from = now.getFullYear() + '-01-01';
+  }
+  document.getElementById('dfrom').value = from;
+  document.getElementById('dto').value = to;
+  var btns = document.querySelectorAll('.qbtn');
+  for (var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+  if (btn) btn.classList.add('on');
+  filt();
+}
+function pad(n) { return n < 10 ? '0'+n : ''+n; }
+function clearDate() {
+  document.getElementById('dfrom').value = '';
+  document.getElementById('dto').value = '';
+  var btns = document.querySelectorAll('.qbtn');
+  for (var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+  document.getElementById('dperiod').style.display = 'none';
+  filt();
+}
+function updatePeriod(from, to) {
+  var el = document.getElementById('dperiod');
+  if (from || to) {
+    var fd = from ? from.split('-').reverse().join('.') : '...';
+    var td = to ? to.split('-').reverse().join('.') : '...';
+    el.textContent = fd + ' - ' + td;
+    el.style.display = 'inline-block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+// FILTERS
+function filt() {
+  var tf = document.getElementById('gft').value;
+  var pf = document.getElementById('gfp').value;
+  var ff = document.getElementById('gff').value;
+  var af = document.getElementById('gfa').value;
+  var sf = document.getElementById('gfs').value.toLowerCase();
+  var df = document.getElementById('dfrom').value;
+  var dt = document.getElementById('dto').value;
+  updatePeriod(df, dt);
+  fp = posts.filter(function(p) {
+    if (tf && p.tid != tf) return false;
+    if (pf && p.plt !== pf) return false;
+    if (ff && p.fmt !== ff) return false;
+    if (af && p.age !== af) return false;
+    if (sf && (p.ex||'').toLowerCase().indexOf(sf) < 0 && (p.desc||'').toLowerCase().indexOf(sf) < 0 && (p.cap||'').toLowerCase().indexOf(sf) < 0) return false;
+    if (df && p.date < df) return false;
+    if (dt && p.date > dt) return false;
+    return true;
+  });
+  document.getElementById('fc').textContent = fp.length + ' von ' + posts.length + ' Posts';
+  refreshPage();
+}
+function resetFilt() {
+  ['gft','gfp','gff','gfa'].forEach(function(id) { document.getElementById(id).value = ''; });
+  document.getElementById('gfs').value = '';
+  document.getElementById('dfrom').value = '';
+  document.getElementById('dto').value = '';
+  var btns = document.querySelectorAll('.qbtn');
+  for (var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+  document.getElementById('dperiod').style.display = 'none';
+  fp = posts.slice();
+  document.getElementById('fc').textContent = posts.length + ' Posts';
+  refreshPage();
+}
+function refreshPage() {
+  var active = document.querySelector('.tab.on');
+  if (!active) return;
+  var tabs = document.querySelectorAll('.tab');
+  var names = ['overview','cluster','trainer','posts','uebungen','eintragen','import'];
+  var idx = Array.prototype.indexOf.call(tabs, active);
+  var name = names[idx];
+  if (name === 'overview') renderOV();
+  else if (name === 'cluster') renderCluster();
+  else if (name === 'trainer') renderTrainer();
+  else if (name === 'posts') renderTable();
+  else if (name === 'uebungen') renderEx();
+}
+
+// TABS
+function go(name) {
+  var names = ['overview','cluster','trainer','posts','uebungen','eintragen','import'];
+  var tabs = document.querySelectorAll('.tab');
+  for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', names[i]===name);
+  var pages = document.querySelectorAll('.page');
+  for (var i=0;i<pages.length;i++) pages[i].classList.remove('on');
+  var pg = document.getElementById('page-' + name);
+  if (pg) pg.classList.add('on');
+  if (name === 'overview') renderOV();
+  else if (name === 'cluster') renderCluster();
+  else if (name === 'trainer') renderTrainer();
+  else if (name === 'posts') renderTable();
+  else if (name === 'uebungen') renderEx();
+  else if (name === 'eintragen') renderSelects();
+  else if (name === 'import') { renderSelects(); setIM('meta', document.getElementById('it-meta')); }
+}
+
+// OVERVIEW
+function renderOV() {
+  var tr = fp.reduce(function(s,p){ return s+(p.re||0); },0);
+  var tl = fp.reduce(function(s,p){ return s+(p.li||0); },0);
+  var ts = fp.reduce(function(s,p){ return s+(p.sa||0); },0);
+  var ai = avgIR(fp.filter(function(p){ return p.re>0; }));
+  var ages = new Set(fp.map(function(p){ return p.age; }));
+  var n = fp.length || 1;
+  document.getElementById('srow').innerHTML =
+    sc('Posts', fp.length, trainers.length + ' Trainer', '') +
+    sc('Reichweite', fmt(tr), 'O ' + fmt(Math.round(tr/n)) + '/Post', 'cgreen') +
+    sc('Likes', fmt(tl), 'O ' + fmt(Math.round(tl/n)) + '/Post', '') +
+    sc('Saves', fmt(ts), 'O ' + fmt(Math.round(ts/n)) + '/Post', '') +
+    sc('O IR %', ai + '%', 'Interaktionsrate', 'color:var(--amb)') +
+    sc('Altersgruppen', ages.size, 'aktive Gruppen', '');
+
+  bars('ov-fr', FMTS, FCOLS, function(f){ return fp.filter(function(p){ return p.fmt===f; }); }, function(p){ return p.re; });
+  bars('ov-pr', PLATS, PCOLS, function(pl){ return fp.filter(function(p){ return p.plt===pl; }); }, function(p){ return p.re; });
+  barsIR('ov-fir', FMTS, FCOLS, function(f){ return fp.filter(function(p){ return p.fmt===f; }); });
+  barsIR('ov-pir', PLATS, PCOLS, function(pl){ return fp.filter(function(p){ return p.plt===pl; }); });
+  barsAge('ov-ar', function(p){ return p.re; });
+  var tc = trainers.map(function(t){ return {lbl:t.name, cnt:fp.filter(function(p){ return p.tid===t.id; }).length, c:col(t.col)}; });
+  barsCnt('ov-tp', tc);
+  renderTrend();
+}
+
+function sc(lbl, val, sub, style) {
+  var valStyle = style ? (style.indexOf(':') > 0 ? ' style="' + style + '"' : ' class="' + style + '"') : '';
+  return '<div class="scard"><div class="slabel">' + lbl + '</div><div class="sval"' + valStyle + '>' + val + '</div><div class="ssub">' + sub + '</div></div>';
+}
+
+function bars(id, labels, ckeys, filterFn, valFn) {
+  var groups = [];
+  for (var i=0;i<labels.length;i++) {
+    var items = filterFn(labels[i]);
+    if (!items.length) continue;
+    var av = Math.round(items.reduce(function(s,p){ return s+(valFn(p)||0); },0)/items.length);
+    groups.push({lbl:labels[i], v:av, c:col(ckeys[i]), cnt:items.length});
+  }
+  groups.sort(function(a,b){ return b.v-a.v; });
+  var mx = groups.length ? groups[0].v : 1;
+  var h = '';
+  for (var i=0;i<groups.length;i++) {
+    var g = groups[i];
+    h += '<div class="bi"><div class="bh"><span class="bn">' + g.lbl + '</span><span class="bv">' + fmt(g.v) + ' <span style="color:var(--t3);font-size:10px">(' + g.cnt + 'x)</span></span></div>' +
+         '<div class="btrack"><div class="bfill" style="width:' + pct(g.v,mx) + '%;background:' + g.c + '"></div></div></div>';
+  }
+  document.getElementById(id).innerHTML = h || '<div class="empty" style="padding:12px">Keine Daten</div>';
+}
+
+function barsIR(id, labels, ckeys, filterFn) {
+  var groups = [];
+  for (var i=0;i<labels.length;i++) {
+    var items = filterFn(labels[i]).filter(function(p){ return p.re>0; });
+    if (!items.length) continue;
+    var av = parseFloat(avgIR(items));
+    groups.push({lbl:labels[i], v:av, c:col(ckeys[i]), cnt:items.length});
+  }
+  groups.sort(function(a,b){ return b.v-a.v; });
+  var mx = groups.length ? groups[0].v : 1;
+  var h = '';
+  for (var i=0;i<groups.length;i++) {
+    var g = groups[i];
+    h += '<div class="bi"><div class="bh"><span class="bn">' + g.lbl + '</span><span class="bv">' + g.v.toFixed(2) + '%</span></div>' +
+         '<div class="btrack"><div class="bfill" style="width:' + pct(g.v,mx) + '%;background:' + g.c + '"></div></div></div>';
+  }
+  document.getElementById(id).innerHTML = h || '<div class="empty" style="padding:12px">Keine Daten</div>';
+}
+
+function barsAge(id, valFn) {
+  var keys = Object.keys(ALAB);
+  var groups = [];
+  for (var i=0;i<keys.length;i++) {
+    var k = keys[i];
+    var items = fp.filter(function(p){ return p.age===k; });
+    if (!items.length) continue;
+    var av = Math.round(items.reduce(function(s,p){ return s+(valFn(p)||0); },0)/items.length);
+    groups.push({lbl:alab(k), v:av, c:acol(k), cnt:items.length});
+  }
+  groups.sort(function(a,b){ return b.v-a.v; });
+  var mx = groups.length ? groups[0].v : 1;
+  var h = '';
+  for (var i=0;i<groups.length;i++) {
+    var g = groups[i];
+    h += '<div class="bi"><div class="bh"><span class="bn">' + g.lbl + '</span><span class="bv">' + fmt(g.v) + '</span></div>' +
+         '<div class="btrack"><div class="bfill" style="width:' + pct(g.v,mx) + '%;background:' + g.c + '"></div></div></div>';
+  }
+  document.getElementById(id).innerHTML = h || '<div class="empty" style="padding:12px">Keine Daten</div>';
+}
+
+function barsCnt(id, groups) {
+  var mx = 0;
+  for (var i=0;i<groups.length;i++) if (groups[i].cnt > mx) mx = groups[i].cnt;
+  if (!mx) mx = 1;
+  var h = '';
+  for (var i=0;i<groups.length;i++) {
+    var g = groups[i];
+    h += '<div class="bi"><div class="bh"><span class="bn">' + g.lbl + '</span><span class="bv">' + g.cnt + ' Posts</span></div>' +
+         '<div class="btrack"><div class="bfill" style="width:' + pct(g.cnt,mx) + '%;background:' + g.c + '"></div></div></div>';
+  }
+  document.getElementById(id).innerHTML = h;
+}
+
+// TREND
+function renderTrend() {
+  var metric = document.getElementById('tm') ? document.getElementById('tm').value : 'reach';
+  var grp = document.getElementById('tg') ? document.getElementById('tg').value : 'month';
+  if (!fp.length) {
+    document.getElementById('tbars').innerHTML = '<div class="empty" style="flex:1;padding:10px">Keine Daten</div>';
+    document.getElementById('tlabs').innerHTML = '';
+    return;
+  }
+  var buckets = {};
+  for (var i=0;i<fp.length;i++) {
+    var p = fp[i];
+    var k;
+    if (grp === 'month') {
+      k = p.date.substr(0,7);
+    } else {
+      var dt = new Date(p.date);
+      var day = dt.getDay();
+      var diff = dt.getDate() - (day === 0 ? 6 : day-1);
+      var mon = new Date(dt.getFullYear(), dt.getMonth(), diff);
+      k = mon.toISOString().substr(0,10);
+    }
+    if (!buckets[k]) buckets[k] = {ps:[],re:0,li:0,sa:0,ir:0,irc:0};
+    buckets[k].ps.push(p);
+    buckets[k].re += p.re||0;
+    buckets[k].li += p.li||0;
+    buckets[k].sa += p.sa||0;
+    if (p.re > 0) { buckets[k].ir += irN(p); buckets[k].irc++; }
+  }
+  var keys = Object.keys(buckets).sort();
+  function getV(b) {
+    var n = b.ps.length || 1;
+    if (metric === 'posts') return b.ps.length;
+    if (metric === 'reach') return Math.round(b.re/n);
+    if (metric === 'likes') return Math.round(b.li/n);
+    if (metric === 'saves') return Math.round(b.sa/n);
+    if (metric === 'ir') return b.irc ? parseFloat((b.ir/b.irc).toFixed(2)) : 0;
+    return 0;
+  }
+  var vals = keys.map(function(k){ return getV(buckets[k]); });
+  var mx = 0; for(var i=0;i<vals.length;i++) if(vals[i]>mx) mx=vals[i]; if(!mx)mx=1;
+  var mcols = {reach:'#c8f060',posts:'#60d0f0',likes:'#f06090',saves:'#7c6ff7',ir:'#f0b060'};
+  var c = mcols[metric] || '#c8f060';
+  var max2 = 18;
+  var dk = keys.length > max2 ? keys.slice(-max2) : keys;
+  var dv = vals.slice(-dk.length);
+  function fmtK(k) {
+    if (grp === 'month') {
+      var pts = k.split('-');
+      var ms = ['Jan','Feb','Mar','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+      return ms[parseInt(pts[1])-1] + ' ' + pts[0].substr(2);
+    }
+    var d2 = new Date(k);
+    return pad(d2.getDate()) + '.' + pad(d2.getMonth()+1);
+  }
+  var bh = '', lh = '';
+  for (var i=0;i<dk.length;i++) {
+    var v = dv[i];
+    var h2 = Math.max(4, Math.round((v/mx)*72));
+    var disp = metric === 'ir' ? v + '%' : fmt(v);
+    bh += '<div class="tbw"><div class="tval">' + disp + '</div><div class="tbar" style="height:' + h2 + 'px;background:' + c + ';opacity:.85"></div></div>';
+    lh += '<div class="tlab" style="flex:1">' + fmtK(dk[i]) + '</div>';
+  }
+  document.getElementById('tbars').innerHTML = bh;
+  document.getElementById('tlabs').innerHTML = lh;
+}
+
+// CLUSTER
+function renderCluster() {
+  var keys = Object.keys(ALAB);
+  var h = '';
+  for (var ki=0;ki<keys.length;ki++) {
+    var ag = keys[ki];
+    var ap = fp.filter(function(p){ return p.age===ag; });
+    if (!ap.length) continue;
+    var ar = avg(ap, function(p){ return p.re; });
+    var al = avg(ap, function(p){ return p.li; });
+    var as2 = avg(ap, function(p){ return p.sa; });
+    var ai = avgIR(ap.filter(function(p){ return p.re>0; }));
+    var exm = {}, fmm = {};
+    for (var i=0;i<ap.length;i++) { exm[ap[i].ex] = (exm[ap[i].ex]||0)+1; fmm[ap[i].fmt] = (fmm[ap[i].fmt]||0)+1; }
+    var tex = Object.keys(exm).sort(function(a,b){ return exm[b]-exm[a]; })[0] || '-';
+    var tfm = Object.keys(fmm).sort(function(a,b){ return fmm[b]-fmm[a]; })[0] || '-';
+    var c2 = acol(ag);
+    h += '<div class="ccard" style="border-top:3px solid ' + c2 + '">' +
+      '<div class="chdr"><div class="cdot" style="background:' + c2 + '"></div><div class="ctitle">' + alab(ag) + '</div><div class="ccnt">' + ap.length + ' Posts</div></div>' +
+      '<div class="ckpis">' +
+        '<div class="ckpi"><div class="cklab">O Reichweite</div><div class="ckval" style="color:' + c2 + '">' + fmt(ar) + '</div></div>' +
+        '<div class="ckpi"><div class="cklab">O IR %</div><div class="ckval" style="color:var(--amb)">' + ai + '%</div></div>' +
+        '<div class="ckpi"><div class="cklab">O Likes</div><div class="ckval">' + fmt(al) + '</div></div>' +
+        '<div class="ckpi"><div class="cklab">O Saves</div><div class="ckval">' + fmt(as2) + '</div></div>' +
+      '</div>' +
+      '<div class="crow2"><span class="crn">Top Uebung</span><span class="crv">' + tex + '</span></div>' +
+      '<div class="crow2"><span class="crn">Top Format</span><span class="crv">' + tfm + '</span></div>' +
+    '</div>';
+  }
+  document.getElementById('cgrid').innerHTML = h || '<div class="empty">Keine Daten</div>';
+
+  // matrix
+  var akeys = keys.filter(function(ag){ return fp.some(function(p){ return p.age===ag; }); });
+  var mh = '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="padding:5px 9px;font-size:10px;font-family:monospace;color:var(--t3)"></th>';
+  for (var i=0;i<FMTS.length;i++) {
+    mh += '<th style="padding:5px 9px;font-size:9px;font-family:monospace;color:' + col(FCOLS[i]) + ';text-align:center">' + FMTS[i].split(' ')[0] + '</th>';
+  }
+  mh += '</tr></thead><tbody>';
+  for (var ki=0;ki<akeys.length;ki++) {
+    var ag2 = akeys[ki];
+    var ap2 = fp.filter(function(p){ return p.age===ag2; });
+    mh += '<tr><td style="padding:6px 9px;font-size:11px;font-weight:600;white-space:nowrap;color:' + acol(ag2) + '">' + alab(ag2) + '</td>';
+    for (var i=0;i<FMTS.length;i++) {
+      var cnt = ap2.filter(function(p){ return p.fmt===FMTS[i]; }).length;
+      var op = cnt ? Math.max(0.15, cnt/ap2.length) : 0;
+      var bgcol = cnt ? col(FCOLS[i]) : 'transparent';
+      var opacity = cnt ? op : 0;
+      mh += '<td style="padding:6px 9px;text-align:center;font-family:monospace;font-size:11px;color:' + (cnt ? col(FCOLS[i]) : 'var(--t3)') + '">' + (cnt || '-') + '</td>';
+    }
+    mh += '</tr>';
+  }
+  mh += '</tbody></table>';
+  document.getElementById('afm').innerHTML = mh;
+
+  var airs = [];
+  for (var ki=0;ki<keys.length;ki++) {
+    var ag3 = keys[ki];
+    var ap3 = fp.filter(function(p){ return p.age===ag3 && p.re>0; });
+    if (!ap3.length) continue;
+    airs.push({lbl:alab(ag3), v:parseFloat(avgIR(ap3)), c:acol(ag3)});
+  }
+  airs.sort(function(a,b){ return b.v-a.v; });
+  var mx2 = airs.length ? airs[0].v : 1;
+  var ah = '';
+  for (var i=0;i<airs.length;i++) {
+    var g = airs[i];
+    ah += '<div class="bi"><div class="bh"><span class="bn" style="color:' + g.c + '">' + g.lbl + '</span><span class="bv">' + g.v.toFixed(2) + '%</span></div>' +
+          '<div class="btrack"><div class="bfill" style="width:' + pct(g.v,mx2) + '%;background:' + g.c + '"></div></div></div>';
+  }
+  document.getElementById('air').innerHTML = ah || '<div class="empty" style="padding:12px">Keine Daten</div>';
+}
+
+// TRAINER
+function renderTrainer() {
+  var bestId = null, bestAvg = -1;
+  for (var i=0;i<trainers.length;i++) {
+    var tp = fp.filter(function(p){ return p.tid===trainers[i].id; });
+    var av = tp.length ? tp.reduce(function(s,p){ return s+(p.re||0); },0)/tp.length : 0;
+    if (av > bestAvg) { bestAvg = av; bestId = trainers[i].id; }
+  }
+  var h = '';
+  for (var i=0;i<trainers.length;i++) {
+    var t = trainers[i];
+    var tp = fp.filter(function(p){ return p.tid===t.id; });
+    var ar = avg(tp, function(p){ return p.re; });
+    var ai = avgIR(tp.filter(function(p){ return p.re>0; }));
+    var fmm = {}, agm = {};
+    for (var j=0;j<tp.length;j++) { fmm[tp[j].fmt]=(fmm[tp[j].fmt]||0)+1; agm[tp[j].age]=(agm[tp[j].age]||0)+1; }
+    var tf2 = Object.keys(fmm).sort(function(a,b){ return fmm[b]-fmm[a]; })[0] || '-';
+    var ta = Object.keys(agm).sort(function(a,b){ return agm[b]-agm[a]; })[0] || '-';
+    var c2 = col(t.col);
+    var selCls = selT === t.id ? ' sel' : '';
+    h += '<div class="tcard' + selCls + '" onclick="selTr(' + t.id + ')" style="border-top:3px solid ' + c2 + '">' +
+      (t.id === bestId ? '<div class="bbadge">Top Reichweite</div>' : '') +
+      '<div class="tavatar" style="background:' + c2 + '20;color:' + c2 + '">' + t.init + '</div>' +
+      '<div class="tname">' + t.name + '</div><div class="tposts">' + tp.length + ' Posts</div>' +
+      '<div class="tkpis">' +
+        '<div class="tkpi"><span class="klab">O Reichweite</span><span class="kval">' + fmt(ar) + '</span></div>' +
+        '<div class="tkpi"><span class="klab">O IR %</span><span class="kval" style="color:var(--amb)">' + ai + '%</span></div>' +
+        '<div class="tkpi"><span class="klab">Top Format</span><span class="kval" style="font-size:10px">' + tf2 + '</span></div>' +
+        '<div class="tkpi"><span class="klab">Hauptzielgruppe</span><span class="kval" style="font-size:10px;color:' + acol(ta) + '">' + alab(ta) + '</span></div>' +
+      '</div></div>';
+  }
+  document.getElementById('tgrid').innerHTML = h;
+  if (selT) renderTDetail(selT);
+  else document.getElementById('tdetail').innerHTML = '';
+}
+function selTr(id) { selT = selT === id ? null : id; renderTrainer(); }
+function renderTDetail(id) {
+  var t = getTr(id);
+  if (!t) return;
+  var tp = fp.filter(function(p){ return p.tid===id; }).sort(function(a,b){ return b.date > a.date ? 1 : -1; });
+  var c2 = col(t.col);
+  var rows = '';
+  for (var i=0;i<tp.length;i++) {
+    var p = tp[i];
+    rows += '<tr><td class="kc">' + p.date + '</td><td>' + pTag(p.plt) + '</td>' +
+            '<td><span class="ftag">' + p.fmt + '</span></td><td>' + aTag(p.age) + '</td>' +
+            '<td>' + (p.ex||'-') + '</td><td class="kc">' + fmt(p.re) + '</td>' +
+            '<td>' + irBadge(ir(p)) + '</td><td class="kc">' + fmt(p.sa) + '</td></tr>';
+  }
+  document.getElementById('tdetail').innerHTML =
+    '<div class="twrap" style="margin-top:14px"><div class="tbar2"><div class="ttitle" style="color:' + c2 + '">' + t.name + ' - Detail</div>' +
+    '<div style="font-size:11px;color:var(--t3);font-family:monospace">' + tp.length + ' Posts</div></div>' +
+    '<div style="overflow-x:auto"><table><thead><tr><th>Datum</th><th>Plattform</th><th>Format</th><th>Altersgruppe</th><th>Uebung</th><th>Reichweite</th><th>IR%</th><th>Saves</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div></div>';
+}
+
+// TABLE
+function sortBy(f) {
+  if (sField === f) sDir = sDir === 'asc' ? 'desc' : 'asc';
+  else { sField = f; sDir = 'desc'; }
+  renderTable();
+}
+function renderTable() {
+  var sf = (document.getElementById('sortf') ? document.getElementById('sortf').value : null) || sField;
+  var data = fp.slice().sort(function(a,b) {
+    var va, vb;
+    if (sf==='date') { va=a.date; vb=b.date; }
+    else if (sf==='reach') { va=a.re||0; vb=b.re||0; }
+    else if (sf==='ir') { va=irN(a); vb=irN(b); }
+    else if (sf==='likes') { va=a.li||0; vb=b.li||0; }
+    else { va=a.sa||0; vb=b.sa||0; }
+    if (sDir==='asc') return va > vb ? 1 : -1;
+    return va < vb ? 1 : -1;
+  });
+  document.getElementById('pcnt').textContent = '(' + data.length + ')';
+  var tbody = document.getElementById('ptbody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="13" class="empty">Keine Posts - Filter anpassen</td></tr>'; return; }
+  var h = '';
+  for (var i=0;i<data.length;i++) {
+    var p = data[i];
+    var t = getTr(p.tid);
+    var tc = t ? col(t.col) : '#888';
+    var trainerCell = '<span style="display:inline-flex;align-items:center;gap:5px">' +
+      '<span style="width:19px;height:19px;border-radius:50%;background:' + tc + '22;color:' + tc + ';display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800">' + (t?t.init:'?') + '</span>' +
+      '<span>' + (t?t.name:'?') + '</span></span>';
+    var descCell = p.ex || '-';
+    if (p.desc) descCell += '<div style="font-size:10px;color:var(--t3);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + p.desc.substr(0,50) + (p.desc.length>50?'...':'') + '</div>';
+    h += '<tr><td class="kc">' + p.date + '</td><td>' + trainerCell + '</td>' +
+         '<td>' + pTag(p.plt) + '</td><td><span class="ftag">' + p.fmt + '</span></td>' +
+         '<td>' + aTag(p.age) + '</td><td style="max-width:160px">' + descCell + '</td>' +
+         '<td class="kc">' + fmt(p.re) + '</td><td class="kc">' + fmt(p.li) + '</td>' +
+         '<td class="kc">' + fmt(p.co) + '</td><td class="kc">' + fmt(p.sa) + '</td>' +
+         '<td class="kc">' + fmt(p.sh) + '</td><td>' + irBadge(ir(p)) + '</td>' +
+         '<td><button class="btn btn-r" style="padding:3px 7px;font-size:10px" onclick="delPost(' + p.id + ')">x</button></td></tr>';
+  }
+  tbody.innerHTML = h;
+}
+
+// EXERCISES
+function renderEx() {
+  var em = {};
+  for (var i=0;i<fp.length;i++) {
+    var p = fp[i];
+    var k = p.ex || 'Sonstiges';
+    if (!em[k]) em[k] = {name:k,cnt:0,re:0,li:0,sa:0,ir:0,irc:0,ages:{}};
+    em[k].cnt++; em[k].re+=p.re||0; em[k].li+=p.li||0; em[k].sa+=p.sa||0;
+    if (p.re>0) { em[k].ir+=irN(p); em[k].irc++; }
+    em[k].ages[p.age] = true;
+  }
+  var sorted = Object.values(em).sort(function(a,b){ return (b.re/b.cnt)-(a.re/a.cnt); });
+  var mx = sorted.length ? sorted[0].re/sorted[0].cnt : 1;
+  var h = '';
+  for (var i=0;i<sorted.length;i++) {
+    var e = sorted[i];
+    var ar = Math.round(e.re/e.cnt);
+    var ai = e.irc ? (e.ir/e.irc).toFixed(2) : '0.00';
+    var atags = '';
+    Object.keys(e.ages).forEach(function(a) {
+      var c2 = acol(a);
+      atags += '<span style="font-size:9px;padding:1px 6px;border-radius:3px;background:' + c2 + '18;color:' + c2 + ';font-family:monospace;font-weight:700">' + alab(a) + '</span>';
+    });
+    h += '<div class="ecard">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px">' +
+        '<div class="ename">' + e.name + '</div>' +
+        (i===0 ? '<span style="font-size:9px;padding:2px 6px;border-radius:3px;background:rgba(200,240,96,.12);color:var(--ac);border:1px solid rgba(200,240,96,.25);font-family:monospace;font-weight:700">#1</span>' : '') +
+      '</div>' +
+      '<div class="estats">' +
+        '<span class="estat">' + e.cnt + 'x gepostet</span>' +
+        '<span class="estat">O Reach: <span>' + fmt(ar) + '</span></span>' +
+        '<span class="estat">O IR: <span>' + ai + '%</span></span>' +
+        '<span class="estat">Saves: <span>' + fmt(Math.round(e.sa/e.cnt)) + '</span></span>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:7px">' + atags + '</div>' +
+      '<div class="ebar"><div class="efill" style="width:' + pct(ar,mx) + '%;background:var(--ac)"></div></div>' +
+    '</div>';
+  }
+  document.getElementById('egrid').innerHTML = h || '<div class="empty">Keine Daten</div>';
+}
+
+// FORM
+function renderSelects() {
+  var opts = '';
+  for (var i=0;i<trainers.length;i++) opts += '<option value="' + trainers[i].id + '">' + trainers[i].name + '</option>';
+  document.getElementById('ftr').innerHTML = '<option value="">Bitte waehlen</option>' + opts;
+  document.getElementById('gft').innerHTML = '<option value="">Alle Trainer</option>' + opts;
+  var idft = document.getElementById('idft');
+  if (idft) idft.innerHTML = '<option value="">- kein Standard -</option>' + opts;
+  var tl = '';
+  for (var i=0;i<trainers.length;i++) {
+    var t = trainers[i];
+    var c2 = col(t.col);
+    tl += '<span style="display:inline-flex;align-items:center;gap:5px;background:' + c2 + '18;color:' + c2 + ';border:1px solid ' + c2 + '40;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:700;font-family:monospace">' +
+          t.init + ' - ' + t.name + ' <button onclick="delTr(' + t.id + ')" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;font-size:13px;opacity:.6;line-height:1">x</button></span>';
+  }
+  document.getElementById('tlist').innerHTML = tl;
+}
+function addPost() {
+  var date = document.getElementById('fd').value;
+  var tid = parseInt(document.getElementById('ftr').value);
+  var plt = document.getElementById('fpl').value;
+  var fmt2 = document.getElementById('ffo').value;
+  var age = document.getElementById('fag').value;
+  var ex = document.getElementById('fex').value.trim();
+  if (!date||!tid||!plt||!fmt2||!age) { toast('Pflichtfelder ausfuellen: Datum, Trainer, Plattform, Format, Altersgruppe', true); return; }
+  var newPost = {
+    id:nextPid++, date:date, tid:tid, plt:plt, fmt:fmt2, age:age,
+    ex:ex||'Sonstiges',
+    cap:document.getElementById('fca').value.trim(),
+    desc:document.getElementById('fde').value.trim(),
+    re:parseInt(document.getElementById('fre').value)||0,
+    li:parseInt(document.getElementById('fli').value)||0,
+    co:parseInt(document.getElementById('fco').value)||0,
+    sa:parseInt(document.getElementById('fsa').value)||0,
+    sh:parseInt(document.getElementById('fsh').value)||0
+  };
+  posts.push(newPost);
+  gsSave(newPost);
+  filt(); clearF(); saveData(); toast('Post gespeichert');
+}
+function clearF() {
+  ['ftr','fpl','ffo','fag','fex','fca','fde','fre','fli','fco','fsa','fsh'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('fd').value = new Date().toISOString().substr(0,10);
+}
+function delPost(id) { gsDelete(id); posts = posts.filter(function(p){ return p.id!==id; }); saveData(); filt(); }
+function addTrainer() {
+  var name = document.getElementById('ntn').value.trim();
+  var init = document.getElementById('nti').value.trim().toUpperCase();
+  var c2 = document.getElementById('ntc').value;
+  if (!name||!init) { toast('Name und Kuerzel eingeben', true); return; }
+  trainers.push({id:nextTid++, name:name, init:init, col:c2});
+  document.getElementById('ntn').value = '';
+  document.getElementById('nti').value = '';
+  saveData(); renderSelects(); toast(name + ' hinzugefuegt');
+}
+function delTr(id) { trainers = trainers.filter(function(t){ return t.id!==id; }); saveData(); renderSelects(); }
+
+// DICTATION
+var recog = null, isRec = false;
+function toggleDict() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) { toast('Diktat nicht verfuegbar - Chrome empfohlen', true); return; }
+  if (isRec) { if(recog) recog.stop(); return; }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recog = new SR();
+  recog.lang = 'de-DE'; recog.continuous = true; recog.interimResults = true;
+  var btn = document.getElementById('micbtn');
+  var out = document.getElementById('dictout');
+  var st = document.getElementById('dictst');
+  var fin = '';
+  recog.onstart = function() { isRec=true; btn.classList.add('rec'); btn.textContent='Stop'; st.textContent='Aufnahme laeuft...'; st.className='dictst st-rec'; };
+  recog.onresult = function(e) {
+    var interim = '';
+    for (var i=e.resultIndex;i<e.results.length;i++) {
+      if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' ';
+      else interim += e.results[i][0].transcript;
+    }
+    out.textContent = fin + interim;
+    document.getElementById('fde').value = fin.trim();
+  };
+  recog.onerror = function() { stopRec(); };
+  recog.onend = function() { stopRec(); };
+  function stopRec() {
+    isRec=false; btn.classList.remove('rec'); btn.textContent='Mikro';
+    st.textContent='Fertig - Text uebertragen'; st.className='dictst st-done';
+    if (fin.trim()) document.getElementById('fde').value = fin.trim();
+  }
+  recog.start();
+}
+
+// IMPORT
+var impMode = 'meta', csvRows = null, csvHdr = [];
+var IINSTR = {
+  meta: 'Instagram / Facebook (Meta)\n1. Instagram: Einstellungen - Konto - Deine Aktivitaeten - Daten herunterladen - Format: CSV\n2. Meta Business Suite: Insights - Posts - Exportieren als CSV\n3. Typische Spalten: Datum, Impressionen, Reichweite, Likes, Kommentare, Geteilt, Gespeichert',
+  yt: 'YouTube Studio\n1. studio.youtube.com - Analytics - Erweitert - Tabelle exportieren (oben rechts)\n2. Pro Video, gewuenschter Zeitraum, Export als CSV\n3. Spalten: Videotitel, Datum, Aufrufe, Impressionen, Klickrate, Kommentare, Likes',
+  tt: 'TikTok Analytics\n1. TikTok Creator Center - Analysen - Inhalt - Tabelle herunterladen\n2. Spalten: Videoname, Datum, Videoaufrufe, Likes, Kommentare, Geteilt',
+  own: 'Eigenes CSV\nErstelle eine CSV mit beliebigen Spalten. Empfehlung: Datum, Trainer, Plattform, Format, Altersgruppe, Uebung, Reichweite, Likes, Kommentare, Saves, Shares\nUTF-8 Kodierung, Trennzeichen Komma oder Semikolon.'
+};
+function setIM(mode, btn) {
+  impMode = mode;
+  ['meta','yt','tt','own'].forEach(function(m) {
+    var el = document.getElementById('it-' + m);
+    if (el) { el.style.background = ''; el.style.color = ''; }
+  });
+  if (btn) { btn.style.background = 'var(--s3)'; btn.style.color = 'var(--t1)'; }
+  document.getElementById('iinstr').textContent = IINSTR[mode] || '';
+}
+function onDrop(e) { e.preventDefault(); document.getElementById('idrop').classList.remove('dov'); var f=e.dataTransfer.files[0]; if(f) procFile(f); }
+function onFile(e) { var f=e.target.files[0]; if(f) procFile(f); }
+function procFile(file) {
+  var r = new FileReader();
+  r.onload = function(e) { parseCSVData(e.target.result); };
+  r.readAsText(file, 'UTF-8');
+}
+function parseCSVData(text) {
+  var lines = text.replace(/\r/g,'').split('\n').filter(function(l){ return l.trim(); });
+  if (lines.length < 2) { toast('CSV zu kurz', true); return; }
+  var sep = lines[0].indexOf(';') >= 0 ? ';' : ',';
+  function parseRow(row) {
+    var res=[],cur='',inQ=false;
+    for(var i=0;i<row.length;i++){
+      var c=row[i];
+      if(c==='"'){inQ=!inQ;}
+      else if(c===sep&&!inQ){res.push(cur.trim());cur='';}
+      else cur+=c;
+    }
+    res.push(cur.trim());
+    return res;
+  }
+  csvHdr = parseRow(lines[0]);
+  csvRows = lines.slice(1).filter(function(l){ return l.trim(); }).map(parseRow);
+
+  var PATTERNS = {
+    date:['datum','date','zeitpunkt','posted','created'],
+    reach:['reichweite','reach','impressions','impressionen','aufrufe','views'],
+    likes:['likes','gefaellt','like'],
+    comments:['kommentare','comments','comment'],
+    saves:['gespeichert','saves'],
+    shares:['geteilt','shares'],
+    exercise:['uebung','exercise','inhalt','titel','title','caption'],
+    trainer:['trainer','autor','ersteller','creator','name'],
+    platform:['plattform','platform','kanal','channel'],
+    format:['format','typ','type'],
+    age:['altersgruppe','alter','age','zielgruppe'],
+    desc:['beschreibung','description','text']
+  };
+  function autoMap(field) {
+    var pats = PATTERNS[field] || [];
+    for (var i=0;i<csvHdr.length;i++) {
+      var h = csvHdr[i].toLowerCase();
+      for (var j=0;j<pats.length;j++) { if (h.indexOf(pats[j]) >= 0) return i; }
+    }
+    return -1;
+  }
+  var fields = [
+    {k:'date',lbl:'Datum *'},{k:'reach',lbl:'Reichweite'},{k:'likes',lbl:'Likes'},
+    {k:'comments',lbl:'Kommentare'},{k:'saves',lbl:'Saves'},{k:'shares',lbl:'Shares'},
+    {k:'exercise',lbl:'Uebung / Inhalt'},{k:'trainer',lbl:'Trainer'},
+    {k:'platform',lbl:'Plattform'},{k:'format',lbl:'Format'},{k:'age',lbl:'Altersgruppe'},{k:'desc',lbl:'Beschreibung'}
+  ];
+  var noOpt = '<option value="-1">- nicht vorhanden -</option>';
+  var colOpts = csvHdr.map(function(h,i){ return '<option value="' + i + '">' + h + '</option>'; }).join('');
+  var mh = '';
+  for (var i=0;i<fields.length;i++) {
+    mh += '<div class="mr"><label class="mrl">' + fields[i].lbl + '</label><select id="im-' + fields[i].k + '">' + noOpt + colOpts + '</select></div>';
+  }
+  document.getElementById('imap').innerHTML = mh;
+  for (var i=0;i<fields.length;i++) {
+    var auto = autoMap(fields[i].k);
+    if (auto >= 0) document.getElementById('im-' + fields[i].k).value = '' + auto;
+  }
+  document.getElementById('iprev').style.display = 'block';
+  document.getElementById('iprevt').textContent = 'Vorschau - ' + csvRows.length + ' Zeilen erkannt';
+  document.getElementById('iph').innerHTML = '<tr>' + csvHdr.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr>';
+  document.getElementById('ipb').innerHTML = csvRows.slice(0,5).map(function(row){
+    return '<tr>' + row.map(function(c){ return '<td>' + (c||'-') + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  document.getElementById('imapwrap').style.display = 'block';
+}
+function getMapVal(k) {
+  var el = document.getElementById('im-' + k);
+  if (!el) return -1;
+  var v = el.value;
+  return (v === '-1' || v === '') ? -1 : parseInt(v);
+}
+function doImport() {
+  if (!csvRows) { toast('Keine Datei geladen', true); return; }
+  var dc=getMapVal('date'), rc=getMapVal('reach'), lc=getMapVal('likes'), cc=getMapVal('comments'),
+      sc2=getMapVal('saves'), shc=getMapVal('shares'), exc=getMapVal('exercise'), trc=getMapVal('trainer'),
+      plc=getMapVal('platform'), fmc=getMapVal('format'), agc=getMapVal('age'), dsc=getMapVal('desc');
+  if (dc < 0) { toast('Bitte Datumsspalte zuweisen!', true); return; }
+  var defT = document.getElementById('idft').value;
+  var defA = document.getElementById('idfa').value;
+  var added=0, skipped=0, warns=[];
+  function pd(s) {
+    if (!s) return '';
+    s = s.trim();
+    var m1 = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m1) return m1[1]+'-'+m1[2]+'-'+m1[3];
+    var m2 = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(s); if (m2) return m2[3]+'-'+m2[2]+'-'+m2[1];
+    var m3 = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s); if (m3) return m3[3]+'-'+m3[1]+'-'+m3[2];
+    return s.substr(0,10);
+  }
+  function pn(s) { return parseInt((s||'').replace(/[^0-9]/g,''))||0; }
+  function npl(s) {
+    var m = {instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook',youtube:'YouTube',fb:'Facebook',ig:'Instagram',tt:'TikTok',yt:'YouTube'};
+    return m[(s||'').toLowerCase().trim()] || s || '';
+  }
+  function nfm(s) {
+    var lo = (s||'').toLowerCase();
+    if(lo.indexOf('reel')>=0||lo.indexOf('video')>=0||lo.indexOf('short')>=0) return 'Reel / Kurzvideo';
+    if(lo.indexOf('bild')>=0||lo.indexOf('foto')>=0||lo.indexOf('photo')>=0) return 'Bild / Foto';
+    if(lo.indexOf('karussell')>=0||lo.indexOf('carousel')>=0) return 'Karussell';
+    if(lo.indexOf('story')>=0) return 'Story';
+    return s || '';
+  }
+  function nag(s) {
+    var lo = (s||'').toLowerCase();
+    if(lo.indexOf('u3')>=0||lo.indexOf('unter 3')>=0) return 'u3';
+    if(lo.indexOf('kiga')>=0||lo.indexOf('kindergarten')>=0) return 'kiga';
+    if(lo.indexOf('schul')>=0) return 'schule';
+    if(lo.indexOf('teen')>=0) return 'teen';
+    if(lo.indexOf('erwach')>=0) return 'erwachsen';
+    return 'gemischt';
+  }
+  for (var i=0;i<csvRows.length;i++) {
+    var row = csvRows[i];
+    var date = pd(dc>=0?row[dc]:'');
+    if (!date) { skipped++; if(warns.length<5) warns.push('Zeile '+(i+2)+': Datum fehlt'); continue; }
+    var rtr = trc>=0?row[trc]:'';
+    var tid = defT ? parseInt(defT) : null;
+    if (rtr) {
+      for (var j=0;j<trainers.length;j++) {
+        if (trainers[j].name.toLowerCase().indexOf(rtr.toLowerCase()) >= 0) { tid = trainers[j].id; break; }
+      }
+    }
+    var plt = npl(plc>=0?row[plc]:'') || (impMode==='yt'?'YouTube':impMode==='tt'?'TikTok':'Instagram');
+    var fmt3 = nfm(fmc>=0?row[fmc]:'') || 'Reel / Kurzvideo';
+    var age = nag(agc>=0?row[agc]:'') || defA || 'gemischt';
+    var newP = {
+      id:nextPid++, date:date, tid:tid, plt:plt, fmt:fmt3, age:age,
+      ex:exc>=0?row[exc]||'Import':'Import', cap:'', desc:dsc>=0?row[dsc]||'':'',
+      re:pn(rc>=0?row[rc]:0), li:pn(lc>=0?row[lc]:0), co:pn(cc>=0?row[cc]:0),
+      sa:pn(sc2>=0?row[sc2]:0), sh:pn(shc>=0?row[shc]:0)
+    };
+    posts.push(newP);
+    gsSave(newP);
+    added++;
+  }
+  filt();
+  saveData();
+  var logH = '<span class="lok">'+added+' Posts importiert</span>';
+  if (skipped) logH += ' - <span class="lerr2">'+skipped+' uebersprungen</span>';
+  warns.forEach(function(w){ logH += '<br><span class="lwarn">'+w+'</span>'; });
+  document.getElementById('ilog').innerHTML = logH;
+  toast(added + ' Posts importiert');
+}
+function resetImp() {
+  csvRows=null; csvHdr=[];
+  document.getElementById('imapwrap').style.display='none';
+  document.getElementById('iprev').style.display='none';
+  document.getElementById('ilog').innerHTML='';
+  document.getElementById('ifile').value='';
+}
+
+// EXPORT
+function doExport() {
+  var hdr = ['Datum','Trainer','Plattform','Format','Altersgruppe','Uebung','Caption','Beschreibung','Reichweite','Likes','Kommentare','Saves','Shares','IR%'];
+  var rows = fp.slice().sort(function(a,b){ return b.date>a.date?1:-1; }).map(function(p) {
+    var t = getTr(p.tid);
+    return [p.date,t?t.name:'',p.plt,p.fmt,alab(p.age),p.ex,p.cap,p.desc,p.re,p.li,p.co,p.sa,p.sh,ir(p)];
+  });
+  var csv = [hdr].concat(rows).map(function(r){ return r.map(function(v){ return '"' + (''+(v||'')).replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
+  var blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'social_media_' + new Date().toISOString().substr(0,10) + '.csv';
+  a.click();
+  toast('CSV exportiert');
+}
+
+// TOAST
+function toast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' terr' : '');
+  setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+
+// GOOGLE SHEETS INTEGRATION
+var GS_URL = '';
+var GS_STORAGE_KEY = 'kks_gs_url';
+
+function loadGsUrl() {
+  try { GS_URL = localStorage.getItem(GS_STORAGE_KEY) || ''; } catch(e) {}
+}
+function saveGsUrl() {
+  var val = document.getElementById('gs-url-input').value.trim();
+  var err = document.getElementById('setup-err');
+  if (!val || val.indexOf('script.google.com') < 0) {
+    err.textContent = 'Bitte eine gueltige Google Apps Script URL eingeben.';
+    return;
+  }
+  try { localStorage.setItem(GS_STORAGE_KEY, val); } catch(e) {}
+  GS_URL = val;
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  init();
+}
+function skipSetup() {
+  try { localStorage.setItem(GS_STORAGE_KEY, 'skip'); } catch(e) {}
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  init();
+}
+function resetGsUrl() {
+  try { localStorage.removeItem(GS_STORAGE_KEY); } catch(e) {}
+  GS_URL = '';
+  document.getElementById('gs-url-input').value = '';
+  document.getElementById('setup-err').textContent = '';
+  document.getElementById('setup-screen').style.display = 'flex';
+}
+
+function gsPost(data) {
+  if (!GS_URL || GS_URL === 'skip') return;
+  fetch(GS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(data)
+  }).catch(function() {});
+}
+
+function gsSave(post) {
+  if (!GS_URL || GS_URL === 'skip') return;
+  var t = getTr(post.tid) || {};
+  gsPost({
+    action: 'save',
+    id: post.id,
+    date: post.date,
+    trainer: t.name || '',
+    plattform: post.plt,
+    format: post.fmt,
+    altersgruppe: post.age,
+    uebung: post.ex || '',
+    caption: post.cap || '',
+    beschreibung: post.desc || '',
+    reichweite: post.re || 0,
+    likes: post.li || 0,
+    kommentare: post.co || 0,
+    saves: post.sa || 0,
+    shares: post.sh || 0
+  });
+}
+
+function gsDelete(postId) {
+  if (!GS_URL || GS_URL === 'skip') return;
+  gsPost({ action: 'delete', id: postId });
+}
+
+function gsLoadAll() {
+  if (!GS_URL || GS_URL === 'skip') return;
+  var statusEl = document.getElementById('gs-status');
+  if (statusEl) { statusEl.textContent = 'Lade Daten aus Google Sheets...'; statusEl.style.color = 'var(--amb)'; }
+  fetch(GS_URL + '?action=load')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data || !data.posts || !data.posts.length) {
+        if (statusEl) { statusEl.textContent = 'Google Sheets verbunden - noch keine Daten.'; statusEl.style.color = 'var(--ac)'; }
+        return;
+      }
+      posts = data.posts.map(function(row) {
+        var tr = null;
+        for (var i=0;i<trainers.length;i++) { if (trainers[i].name === row.trainer) { tr = trainers[i]; break; } }
+        return {
+          id: parseInt(row.id) || nextPid++,
+          date: row.date || '',
+          tid: tr ? tr.id : null,
+          plt: row.plattform || '',
+          fmt: row.format || '',
+          age: row.altersgruppe || 'gemischt',
+          ex: row.uebung || '',
+          cap: row.caption || '',
+          desc: row.beschreibung || '',
+          re: parseInt(row.reichweite) || 0,
+          li: parseInt(row.likes) || 0,
+          co: parseInt(row.kommentare) || 0,
+          sa: parseInt(row.saves) || 0,
+          sh: parseInt(row.shares) || 0
+        };
+      });
+      var maxId = posts.reduce(function(m,p){ return p.id > m ? p.id : m; }, 0);
+      nextPid = maxId + 1;
+      saveData();
+      filt();
+      if (statusEl) { statusEl.textContent = data.posts.length + ' Posts aus Google Sheets geladen'; statusEl.style.color = 'var(--ac)'; }
+      setTimeout(function(){ if(statusEl) statusEl.textContent = ''; }, 4000);
+    })
+    .catch(function() {
+      if (statusEl) { statusEl.textContent = 'Verbindung zu Google Sheets fehlgeschlagen.'; statusEl.style.color = 'var(--red)'; }
+    });
+}
+
+// SPEICHERN & LADEN (localStorage als Fallback)
+var STORAGE_KEY_POSTS = 'kks_dashboard_posts';
+var STORAGE_KEY_TRAINERS = 'kks_dashboard_trainers';
+var STORAGE_KEY_NEXTPID = 'kks_dashboard_nextpid';
+var STORAGE_KEY_NEXTTID = 'kks_dashboard_nexttid';
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
+    localStorage.setItem(STORAGE_KEY_TRAINERS, JSON.stringify(trainers));
+    localStorage.setItem(STORAGE_KEY_NEXTPID, String(nextPid));
+    localStorage.setItem(STORAGE_KEY_NEXTTID, String(nextTid));
+  } catch(e) {
+    // localStorage nicht verfuegbar - kein Fehler
+  }
+}
+
+function loadData() {
+  try {
+    var sp = localStorage.getItem(STORAGE_KEY_POSTS);
+    var st = localStorage.getItem(STORAGE_KEY_TRAINERS);
+    var snp = localStorage.getItem(STORAGE_KEY_NEXTPID);
+    var snt = localStorage.getItem(STORAGE_KEY_NEXTTID);
+    if (sp) posts = JSON.parse(sp);
+    if (st) trainers = JSON.parse(st);
+    if (snp) nextPid = parseInt(snp);
+    if (snt) nextTid = parseInt(snt);
+  } catch(e) {
+    // Fehler beim Laden - Standard-Daten behalten
+  }
+}
+
+function clearAllData() {
+  if (!confirm('Wirklich ALLE Posts und Trainer-Daten loeschen? Das kann nicht rueckgaengig gemacht werden.')) return;
+  try {
+    localStorage.removeItem(STORAGE_KEY_POSTS);
+    localStorage.removeItem(STORAGE_KEY_TRAINERS);
+    localStorage.removeItem(STORAGE_KEY_NEXTPID);
+    localStorage.removeItem(STORAGE_KEY_NEXTTID);
+  } catch(e) {}
+  posts = [];
+  trainers = [
+    {id:1,name:'Tayfun',init:'TA',col:'ac'},
+    {id:2,name:'Nico',init:'NL',col:'ac2'},
+    {id:3,name:'Marie',init:'MB',col:'ac3'},
+    {id:4,name:'Kevin',init:'KB',col:'ac4'},
+    {id:5,name:'Chris',init:'CD',col:'amb'},
+    {id:6,name:'Olga',init:'OP',col:'teal'},
+    {id:7,name:'Marc',init:'MS',col:'red'}
+  ];
+  nextPid = 1; nextTid = 8;
+  filt(); renderSelects();
+  toast('Alle Daten geloescht');
+}
+
+// INIT
+function init() {
+  loadData();
+  gsLoadAll(); // Beim Start: frische Daten aus Notion laden (falls konfiguriert)
+  document.getElementById('fd').value = new Date().toISOString().substr(0,10);
+  fp = posts.slice();
+  document.getElementById('fc').textContent = posts.length + ' Posts';
+  renderSelects();
+  renderOV();
+  showStorageInfo();
+}
+
+function showStorageInfo() {
+  try {
+    var count = posts.length;
+    if (count > 0) {
+      toast(count + ' gespeicherte Posts geladen');
+    }
+  } catch(e) {}
+}
+</script>
+</body>
+</html>
