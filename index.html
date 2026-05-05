@@ -346,6 +346,10 @@ textarea{width:100%;padding:8px 10px;resize:vertical;min-height:65px}
 <!-- TABS -->
 <div class="tabs">
   <button class="tab on" onclick="go('overview')">Uebersicht</button>
+  <button class="tab" onclick="go('instagram')" style="color:#f06090">Instagram</button>
+  <button class="tab" onclick="go('tiktok')" style="color:#60d0f0">TikTok</button>
+  <button class="tab" onclick="go('youtube')" style="color:#f05060">YouTube</button>
+  <button class="tab" onclick="go('facebook')" style="color:#7c6ff7">Facebook</button>
   <button class="tab" onclick="go('cluster')">Altersgruppen</button>
   <button class="tab" onclick="go('trainer')">Trainer</button>
   <button class="tab" onclick="go('posts')">Alle Posts</button>
@@ -354,9 +358,27 @@ textarea{width:100%;padding:8px 10px;resize:vertical;min-height:65px}
   <button class="tab" onclick="go('import')">Import</button>
 </div>
 
+<!-- PLATFORM PAGES (shared template, rendered by JS) -->
+<div class="page" id="page-instagram"></div>
+<div class="page" id="page-tiktok"></div>
+<div class="page" id="page-youtube"></div>
+<div class="page" id="page-facebook"></div>
+
 <!-- OVERVIEW -->
 <div class="page on" id="page-overview">
+
+  <!-- KENNZAHLEN OBEN -->
   <div class="srow" id="srow"></div>
+
+  <!-- KANAL-UEBERSICHT (gross, ganz oben) -->
+  <div class="cc" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div><div class="ct">Kanaluebersicht</div><div class="cs">Posts · Reichweite · Likes · Saves · IR% je Plattform</div></div>
+    </div>
+    <div id="ov-channel-cards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px"></div>
+  </div>
+
+  <!-- VERLAUF -->
   <div class="cc" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:7px;margin-bottom:3px">
       <div><div class="ct">Verlauf im Zeitraum</div><div class="cs">Kennzahl je Zeiteinheit</div></div>
@@ -373,18 +395,37 @@ textarea{width:100%;padding:8px 10px;resize:vertical;min-height:65px}
     <div class="tbars" id="tbars"></div>
     <div class="tlabs" id="tlabs"></div>
   </div>
+
+  <!-- FORMATE -->
   <div class="crow">
-    <div class="cc"><div class="ct">O Reichweite pro Format</div><div class="cs">Welches Format performt am besten?</div><div class="blist" id="ov-fr"></div></div>
-    <div class="cc"><div class="ct">O Reichweite pro Plattform</div><div class="cs">Wo habt ihr die groesste Reichweite?</div><div class="blist" id="ov-pr"></div></div>
+    <div class="cc">
+      <div class="ct">Formate: Reichweite</div><div class="cs">O Reichweite je Format</div>
+      <div class="blist" id="ov-fr"></div>
+    </div>
+    <div class="cc">
+      <div class="ct">Formate: Interaktionsrate</div><div class="cs">IR% = (Likes+Komm+Saves+Shares) / Reichweite x 100</div>
+      <div class="blist" id="ov-fir"></div>
+    </div>
   </div>
+
+  <!-- TRAINER + ALTERSGRUPPEN -->
   <div class="crow">
-    <div class="cc"><div class="ct">O Interaktionsrate pro Format</div><div class="cs">(Likes+Komm+Saves+Shares) / Reichweite x 100</div><div class="blist" id="ov-fir"></div></div>
-    <div class="cc"><div class="ct">O Interaktionsrate pro Plattform</div><div class="cs">Engagement-Qualitaet je Kanal</div><div class="blist" id="ov-pir"></div></div>
+    <div class="cc">
+      <div class="ct">Trainer: Posts &amp; Reichweite</div><div class="cs">Anzahl Posts und O Reichweite je Trainer</div>
+      <div id="ov-trainer-full" style="display:flex;flex-direction:column;gap:10px;margin-top:4px"></div>
+    </div>
+    <div class="cc">
+      <div class="ct">Altersgruppen</div><div class="cs">Posts · O Reichweite · O IR% je Zielgruppe</div>
+      <div id="ov-age-full" style="display:flex;flex-direction:column;gap:10px;margin-top:4px"></div>
+    </div>
   </div>
-  <div class="crow">
-    <div class="cc"><div class="ct">O Reichweite pro Altersgruppe</div><div class="cs">Welche Zielgruppe zieht am meisten?</div><div class="blist" id="ov-ar"></div></div>
-    <div class="cc"><div class="ct">Posts pro Trainer</div><div class="cs">Aktivitaet im Zeitraum</div><div class="blist" id="ov-tp"></div></div>
+
+  <!-- TOP POSTS -->
+  <div class="cc" style="margin-bottom:16px">
+    <div class="ct">Top 5 Posts im Zeitraum</div><div class="cs" style="margin-bottom:12px">Sortiert nach Reichweite</div>
+    <div id="ov-top5"></div>
   </div>
+
 </div>
 
 <!-- CLUSTER -->
@@ -559,13 +600,8 @@ function doLogin() {
   var v = document.getElementById('pw').value;
   if (v === PW) {
     document.getElementById('login').style.display = 'none';
-    loadGsUrl();
-    if (!GS_URL) {
-      document.getElementById('setup-screen').style.display = 'flex';
-    } else {
-      document.getElementById('app').style.display = 'block';
-      init();
-    }
+    document.getElementById('app').style.display = 'block';
+    init();
   } else {
     var err = document.getElementById('lerr');
     err.textContent = 'Falsches Passwort.';
@@ -734,10 +770,11 @@ function refreshPage() {
   var active = document.querySelector('.tab.on');
   if (!active) return;
   var tabs = document.querySelectorAll('.tab');
-  var names = ['overview','cluster','trainer','posts','uebungen','eintragen','import'];
+  var names = ['overview','instagram','tiktok','youtube','facebook','cluster','trainer','posts','uebungen','eintragen','import'];
   var idx = Array.prototype.indexOf.call(tabs, active);
   var name = names[idx];
   if (name === 'overview') renderOV();
+  else if (name === 'instagram' || name === 'tiktok' || name === 'youtube' || name === 'facebook') renderPlatform(name);
   else if (name === 'cluster') renderCluster();
   else if (name === 'trainer') renderTrainer();
   else if (name === 'posts') renderTable();
@@ -746,7 +783,7 @@ function refreshPage() {
 
 // TABS
 function go(name) {
-  var names = ['overview','cluster','trainer','posts','uebungen','eintragen','import'];
+  var names = ['overview','instagram','tiktok','youtube','facebook','cluster','trainer','posts','uebungen','eintragen','import'];
   var tabs = document.querySelectorAll('.tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', names[i]===name);
   var pages = document.querySelectorAll('.page');
@@ -754,6 +791,7 @@ function go(name) {
   var pg = document.getElementById('page-' + name);
   if (pg) pg.classList.add('on');
   if (name === 'overview') renderOV();
+  else if (name === 'instagram' || name === 'tiktok' || name === 'youtube' || name === 'facebook') renderPlatform(name);
   else if (name === 'cluster') renderCluster();
   else if (name === 'trainer') renderTrainer();
   else if (name === 'posts') renderTable();
@@ -767,25 +805,314 @@ function renderOV() {
   var tr = fp.reduce(function(s,p){ return s+(p.re||0); },0);
   var tl = fp.reduce(function(s,p){ return s+(p.li||0); },0);
   var ts = fp.reduce(function(s,p){ return s+(p.sa||0); },0);
+  var tsh = fp.reduce(function(s,p){ return s+(p.sh||0); },0);
   var ai = avgIR(fp.filter(function(p){ return p.re>0; }));
-  var ages = new Set(fp.map(function(p){ return p.age; }));
   var n = fp.length || 1;
-  document.getElementById('srow').innerHTML =
-    sc('Posts', fp.length, trainers.length + ' Trainer', '') +
-    sc('Reichweite', fmt(tr), 'O ' + fmt(Math.round(tr/n)) + '/Post', 'cgreen') +
-    sc('Likes', fmt(tl), 'O ' + fmt(Math.round(tl/n)) + '/Post', '') +
-    sc('Saves', fmt(ts), 'O ' + fmt(Math.round(ts/n)) + '/Post', '') +
-    sc('O IR %', ai + '%', 'Interaktionsrate', 'color:var(--amb)') +
-    sc('Altersgruppen', ages.size, 'aktive Gruppen', '');
 
+  document.getElementById('srow').innerHTML =
+    sc('Posts gesamt', fp.length, trainers.length + ' Trainer aktiv', '') +
+    sc('Reichweite total', fmt(tr), 'O ' + fmt(Math.round(tr/n)) + ' / Post', 'cgreen') +
+    sc('Likes gesamt', fmt(tl), 'O ' + fmt(Math.round(tl/n)) + ' / Post', '') +
+    sc('Saves gesamt', fmt(ts), 'O ' + fmt(Math.round(ts/n)) + ' / Post', '') +
+    sc('Shares gesamt', fmt(tsh), 'O ' + fmt(Math.round(tsh/n)) + ' / Post', '') +
+    sc('O IR %', ai + '%', 'Interaktionsrate', 'color:var(--amb)');
+
+  // KANAL-KARTEN
+  var platColors = {Instagram:'ac3', TikTok:'ac4', YouTube:'red', Facebook:'ac2'};
+  var platCode   = {Instagram:'IG', TikTok:'TT', YouTube:'YT', Facebook:'FB'};
+  var chHtml = '';
+  for (var pi=0; pi<PLATS.length; pi++) {
+    var pl = PLATS[pi];
+    var pp = fp.filter(function(p){ return p.plt===pl; });
+    var pRe = pp.reduce(function(s,p){ return s+(p.re||0); },0);
+    var pLi = pp.reduce(function(s,p){ return s+(p.li||0); },0);
+    var pSa = pp.reduce(function(s,p){ return s+(p.sa||0); },0);
+    var pSh = pp.reduce(function(s,p){ return s+(p.sh||0); },0);
+    var pIR = avgIR(pp.filter(function(p){ return p.re>0; }));
+    var avgRe = pp.length ? Math.round(pRe/pp.length) : 0;
+    var c2 = col(platColors[pl]||'ac');
+    var topFmt = '-';
+    var fmtMap = {};
+    pp.forEach(function(p){ fmtMap[p.fmt]=(fmtMap[p.fmt]||0)+1; });
+    var bv=0;
+    Object.keys(fmtMap).forEach(function(k){ if(fmtMap[k]>bv){bv=fmtMap[k];topFmt=k;} });
+    chHtml += '<div style="background:var(--s2);border:1px solid var(--b1);border-top:3px solid '+c2+';border-radius:12px;padding:14px">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
+        '<span style="background:'+c2+'22;color:'+c2+';font-size:10px;font-weight:700;font-family:monospace;padding:3px 8px;border-radius:5px">'+platCode[pl]+'</span>' +
+        '<span style="font-size:14px;font-weight:700">'+pl+'</span>' +
+        '<span style="margin-left:auto;font-size:11px;font-family:monospace;color:var(--t3)">'+pp.length+' Posts</span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' +
+        kpiMini('Reichweite total', fmt(pRe)) +
+        kpiMini('O Reichweite/Post', fmt(avgRe)) +
+        kpiMini('Likes gesamt', fmt(pLi)) +
+        kpiMini('Saves gesamt', fmt(pSa)) +
+        kpiMini('Shares gesamt', fmt(pSh)) +
+        kpiMini('O IR %', pIR+'%') +
+      '</div>' +
+      '<div style="margin-top:9px;font-size:10px;color:var(--t3);font-family:monospace">Top Format: <span style="color:var(--t2)">'+topFmt+'</span></div>' +
+    '</div>';
+  }
+  document.getElementById('ov-channel-cards').innerHTML = chHtml || '<div class="empty">Keine Daten</div>';
+
+  // Formate
   bars('ov-fr', FMTS, FCOLS, function(f){ return fp.filter(function(p){ return p.fmt===f; }); }, function(p){ return p.re; });
-  bars('ov-pr', PLATS, PCOLS, function(pl){ return fp.filter(function(p){ return p.plt===pl; }); }, function(p){ return p.re; });
   barsIR('ov-fir', FMTS, FCOLS, function(f){ return fp.filter(function(p){ return p.fmt===f; }); });
-  barsIR('ov-pir', PLATS, PCOLS, function(pl){ return fp.filter(function(p){ return p.plt===pl; }); });
-  barsAge('ov-ar', function(p){ return p.re; });
-  var tc = trainers.map(function(t){ return {lbl:t.name, cnt:fp.filter(function(p){ return p.tid===t.id; }).length, c:col(t.col)}; });
-  barsCnt('ov-tp', tc);
+
+  // Trainer mit Plattform-Breakdown
+  var maxTrRe = 0;
+  var trData = trainers.map(function(t){
+    var tp = fp.filter(function(p){ return p.tid===t.id; });
+    var tRe = tp.length ? Math.round(tp.reduce(function(s,p){ return s+(p.re||0); },0)/tp.length) : 0;
+    if (tRe > maxTrRe) maxTrRe = tRe;
+    return { t:t, tp:tp, tRe:tRe, tIR:avgIR(tp.filter(function(p){ return p.re>0; })) };
+  });
+  if (!maxTrRe) maxTrRe = 1;
+  trData.sort(function(a,b){ return b.tRe-a.tRe; });
+  var platCols2 = {Instagram:'ac3', TikTok:'ac4', YouTube:'red', Facebook:'ac2'};
+  var trainerHtml = '';
+  trData.forEach(function(d) {
+    if (!d.tp.length) return;
+    var c2 = col(d.t.col);
+    var platDots = '';
+    PLATS.forEach(function(pl) {
+      var plp = d.tp.filter(function(p){ return p.plt===pl; });
+      if (!plp.length) return;
+      var plRe = Math.round(plp.reduce(function(s,p){ return s+(p.re||0); },0)/plp.length);
+      var pc2 = col(platCols2[pl]||'ac');
+      platDots += '<span style="font-size:10px;font-family:monospace;background:'+pc2+'18;color:'+pc2+';padding:1px 6px;border-radius:3px;white-space:nowrap">'+pl.substring(0,2)+' '+plp.length+'x '+fmt(plRe)+'</span>';
+    });
+    trainerHtml += '<div style="background:var(--s2);border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<span style="width:26px;height:26px;border-radius:50%;background:'+c2+'22;color:'+c2+';display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0">'+d.t.init+'</span>' +
+        '<span style="font-size:12px;font-weight:700;flex:1">'+d.t.name+'</span>' +
+        '<span style="font-size:11px;font-family:monospace;color:var(--t3)">'+d.tp.length+'x</span>' +
+        '<span style="font-size:12px;font-family:monospace;color:var(--ac);font-weight:700">'+fmt(d.tRe)+'</span>' +
+        '<span style="font-size:10px;font-family:monospace;color:var(--amb)">IR:'+d.tIR+'%</span>' +
+      '</div>' +
+      '<div style="height:3px;background:var(--s3);border-radius:2px;overflow:hidden">' +
+        '<div style="height:100%;background:'+c2+';border-radius:2px;width:'+pct(d.tRe,maxTrRe)+'%"></div>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:4px">'+platDots+'</div>' +
+    '</div>';
+  });
+  document.getElementById('ov-trainer-full').innerHTML = trainerHtml || '<div class="empty" style="padding:16px">Keine Daten</div>';
+
+  // Altersgruppen mit Kanal-Verteilung
+  var maxAgeRe = 0;
+  var ageData = Object.keys(ALAB).map(function(k){
+    var ap = fp.filter(function(p){ return p.age===k; });
+    var aRe = ap.length ? Math.round(ap.reduce(function(s,p){ return s+(p.re||0); },0)/ap.length) : 0;
+    if (aRe > maxAgeRe) maxAgeRe = aRe;
+    return { k:k, ap:ap, aRe:aRe, aIR:avgIR(ap.filter(function(p){ return p.re>0; })) };
+  }).filter(function(d){ return d.ap.length > 0; });
+  if (!maxAgeRe) maxAgeRe = 1;
+  ageData.sort(function(a,b){ return b.aRe-a.aRe; });
+  var platCols3 = {Instagram:'ac3', TikTok:'ac4', YouTube:'red', Facebook:'ac2'};
+  var ageHtml = '';
+  ageData.forEach(function(d){
+    var c2 = acol(d.k);
+    var kanalDots = '';
+    PLATS.forEach(function(pl){
+      var plp = d.ap.filter(function(p){ return p.plt===pl; });
+      if (!plp.length) return;
+      var plPct = Math.round(plp.length/d.ap.length*100);
+      var pc2 = col(platCols3[pl]||'ac');
+      kanalDots += '<span style="font-size:10px;font-family:monospace;background:'+pc2+'18;color:'+pc2+';padding:1px 6px;border-radius:3px;white-space:nowrap">'+pl.substring(0,2)+' '+plPct+'%</span>';
+    });
+    ageHtml += '<div style="background:var(--s2);border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<span style="font-size:10px;font-weight:700;font-family:monospace;padding:2px 7px;border-radius:4px;background:'+c2+'18;color:'+c2+';white-space:nowrap">'+alab(d.k)+'</span>' +
+        '<span style="font-size:11px;font-family:monospace;color:var(--t3);flex:1">'+d.ap.length+'x</span>' +
+        '<span style="font-size:12px;font-family:monospace;color:var(--ac);font-weight:700">'+fmt(d.aRe)+'</span>' +
+        '<span style="font-size:10px;font-family:monospace;color:var(--amb)">IR:'+d.aIR+'%</span>' +
+      '</div>' +
+      '<div style="height:3px;background:var(--s3);border-radius:2px;overflow:hidden">' +
+        '<div style="height:100%;background:'+c2+';border-radius:2px;width:'+pct(d.aRe,maxAgeRe)+'%"></div>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:4px">'+kanalDots+'</div>' +
+    '</div>';
+  });
+  document.getElementById('ov-age-full').innerHTML = ageHtml || '<div class="empty" style="padding:16px">Keine Daten</div>';
+
+  // Top 5 Posts
+  var top5 = fp.slice().sort(function(a,b){ return (b.re||0)-(a.re||0); }).slice(0,5);
+  var t5Html = '';
+  if (!top5.length) {
+    t5Html = '<div class="empty">Keine Posts im Zeitraum</div>';
+  } else {
+    t5Html = '<table style="width:100%;border-collapse:collapse"><thead><tr>' +
+      '<th style="font-size:10px;font-family:monospace;color:var(--t3);padding:6px 10px;text-align:left;background:var(--s2)">Datum</th>' +
+      '<th style="font-size:10px;font-family:monospace;color:var(--t3);padding:6px 10px;text-align:left;background:var(--s2)">Trainer</th>' +
+      '<th style="font-size:10px;font-family:monospace;color:var(--t3);padding:6px 10px;text-align:left;background:var(--s2)">Plattform</th>' +
+      '<th style="font-size:10px;font-family:monospace;color:var(--t3);padding:6px 10px;text-align:left;background:var(--s2)">Uebung</th>' +
+      '<th style="font-size:10px;font-family:monospace;color:var(--t3);padding:6px 10px;text-align:right;background:var(--s2)">Reichweite</th>' +
+      '<th style="font-size:10px;font-family:monospace;color:var(--t3);padding:6px 10px;text-align:right;background:var(--s2)">IR%</th>' +
+      '</tr></thead><tbody>';
+    top5.forEach(function(p) {
+      var t2 = getTr(p.tid);
+      var tc3 = t2 ? col(t2.col) : '#888';
+      t5Html += '<tr style="border-bottom:1px solid var(--b1)">' +
+        '<td style="font-size:12px;font-family:monospace;padding:9px 10px;color:var(--t2)">'+p.date+'</td>' +
+        '<td style="font-size:12px;padding:9px 10px"><span style="display:inline-flex;align-items:center;gap:5px">' +
+          '<span style="width:18px;height:18px;border-radius:50%;background:'+tc3+'22;color:'+tc3+';display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800">'+(t2?t2.init:'?')+'</span>'+(t2?t2.name:'?')+'</span></td>' +
+        '<td style="font-size:12px;padding:9px 10px">'+pTag(p.plt)+'</td>' +
+        '<td style="font-size:12px;padding:9px 10px;color:var(--t1)">'+(p.ex||'-')+'</td>' +
+        '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right;color:var(--ac);font-weight:700">'+fmt(p.re)+'</td>' +
+        '<td style="font-size:12px;padding:9px 10px;text-align:right">'+irBadge(ir(p))+'</td></tr>';
+    });
+    t5Html += '</tbody></table>';
+  }
+  document.getElementById('ov-top5').innerHTML = t5Html;
   renderTrend();
+}
+
+function kpiMini(label, value) {
+  return '<div style="background:var(--s3);border-radius:7px;padding:8px 10px">' +
+    '<div style="font-size:10px;font-family:monospace;color:var(--t3);margin-bottom:2px">'+label+'</div>' +
+    '<div style="font-size:14px;font-weight:700">'+value+'</div></div>';
+}
+
+// PLATFORM EINZELSEITE
+function renderPlatform(name) {
+  var platMap = {instagram:'Instagram', tiktok:'TikTok', youtube:'YouTube', facebook:'Facebook'};
+  var platCol  = {instagram:'ac3', tiktok:'ac4', youtube:'red', facebook:'ac2'};
+  var pl = platMap[name];
+  var c2 = col(platCol[name]||'ac');
+  var pp = fp.filter(function(p){ return p.plt===pl; });
+  var el = document.getElementById('page-'+name);
+  if (!el) return;
+
+  if (!pp.length) {
+    el.innerHTML = '<div class="empty" style="padding:60px">Keine Posts fuer '+pl+' im gewaehlten Zeitraum.</div>';
+    return;
+  }
+
+  var pRe = pp.reduce(function(s,p){ return s+(p.re||0); },0);
+  var pLi = pp.reduce(function(s,p){ return s+(p.li||0); },0);
+  var pSa = pp.reduce(function(s,p){ return s+(p.sa||0); },0);
+  var pSh = pp.reduce(function(s,p){ return s+(p.sh||0); },0);
+  var pCo = pp.reduce(function(s,p){ return s+(p.co||0); },0);
+  var pIR = avgIR(pp.filter(function(p){ return p.re>0; }));
+  var n = pp.length;
+  var avgRe = Math.round(pRe/n);
+
+  // KPI row
+  var kpis = '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px">' +
+    sc('Posts', n, pl, '') +
+    sc('Reichweite total', fmt(pRe), 'O '+fmt(avgRe)+' / Post', 'cgreen') +
+    sc('Likes gesamt', fmt(pLi), 'O '+fmt(Math.round(pLi/n))+' / Post', '') +
+    sc('Saves gesamt', fmt(pSa), 'O '+fmt(Math.round(pSa/n))+' / Post', '') +
+    sc('Shares gesamt', fmt(pSh), 'O '+fmt(Math.round(pSh/n))+' / Post', '') +
+    sc('O IR %', pIR+'%', 'Interaktionsrate', 'color:var(--amb)') +
+  '</div>';
+
+  // Top Posts
+  var top = pp.slice().sort(function(a,b){ return (b.re||0)-(a.re||0); });
+  var topRows = '';
+  top.forEach(function(p, i) {
+    var t2 = getTr(p.tid);
+    var tc3 = t2 ? col(t2.col) : '#888';
+    var rankCol = i===0?'var(--amb)':i===1?'var(--t2)':i===2?'var(--t3)':'var(--t3)';
+    topRows += '<tr style="border-bottom:1px solid var(--b1)">' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;color:'+rankCol+';font-weight:700">#'+(i+1)+'</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;color:var(--t2)">'+p.date+'</td>' +
+      '<td style="font-size:12px;padding:9px 10px"><span style="display:inline-flex;align-items:center;gap:5px">' +
+        '<span style="width:18px;height:18px;border-radius:50%;background:'+tc3+'22;color:'+tc3+';display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800">'+(t2?t2.init:'?')+'</span>'+(t2?t2.name:'?')+'</span></td>' +
+      '<td style="font-size:12px;padding:9px 10px">' + aTag(p.age) + '</td>' +
+      '<td style="font-size:12px;padding:9px 10px;color:var(--t1)">'+(p.ex||'-')+'</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;color:var(--ac);font-weight:700;text-align:right">'+fmt(p.re)+'</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right">'+fmt(p.li)+'</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right">'+fmt(p.sa)+'</td>' +
+      '<td style="font-size:12px;padding:9px 10px;text-align:right">'+irBadge(ir(p))+'</td>' +
+    '</tr>';
+  });
+
+  var topTable = '<div class="twrap" style="margin-bottom:16px">' +
+    '<div class="tbar2"><div class="ttitle">Alle Posts nach Reichweite</div>' +
+    '<span style="font-size:11px;font-family:monospace;color:var(--t3)">'+n+' Posts total</span></div>' +
+    '<div style="overflow-x:auto"><table><thead><tr>' +
+      '<th>#</th><th>Datum</th><th>Trainer</th><th>Altersgruppe</th><th>Uebung</th>' +
+      '<th style="text-align:right">Reichweite</th><th style="text-align:right">Likes</th>' +
+      '<th style="text-align:right">Saves</th><th style="text-align:right">IR%</th>' +
+    '</tr></thead><tbody>'+topRows+'</tbody></table></div></div>';
+
+  // Format-Analyse fuer diese Plattform
+  var fmtRows = '';
+  FMTS.forEach(function(f, fi) {
+    var fp2 = pp.filter(function(p){ return p.fmt===f; });
+    if (!fp2.length) return;
+    var fRe = Math.round(fp2.reduce(function(s,p){ return s+(p.re||0); },0)/fp2.length);
+    var fIR = avgIR(fp2.filter(function(p){ return p.re>0; }));
+    var fLi = Math.round(fp2.reduce(function(s,p){ return s+(p.li||0); },0)/fp2.length);
+    var fSa = Math.round(fp2.reduce(function(s,p){ return s+(p.sa||0); },0)/fp2.length);
+    fmtRows += '<tr style="border-bottom:1px solid var(--b1)">' +
+      '<td style="padding:9px 10px"><span class="ftag">'+f+'</span></td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:center;color:var(--t2)">'+fp2.length+'x</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right;color:var(--ac);font-weight:700">'+fmt(fRe)+'</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right">'+fmt(fLi)+'</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right">'+fmt(fSa)+'</td>' +
+      '<td style="padding:9px 10px;text-align:right">'+irBadge(fIR)+'</td>' +
+    '</tr>';
+  });
+
+  // Trainer-Analyse fuer diese Plattform
+  var trRows = '';
+  trainers.forEach(function(t) {
+    var tp = pp.filter(function(p){ return p.tid===t.id; });
+    if (!tp.length) return;
+    var tRe = Math.round(tp.reduce(function(s,p){ return s+(p.re||0); },0)/tp.length);
+    var tIR = avgIR(tp.filter(function(p){ return p.re>0; }));
+    var tLi = Math.round(tp.reduce(function(s,p){ return s+(p.li||0); },0)/tp.length);
+    var tc3 = col(t.col);
+    trRows += '<tr style="border-bottom:1px solid var(--b1)">' +
+      '<td style="padding:9px 10px"><span style="display:inline-flex;align-items:center;gap:6px">' +
+        '<span style="width:22px;height:22px;border-radius:50%;background:'+tc3+'22;color:'+tc3+';display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800">'+t.init+'</span>' +
+        '<span style="font-size:12px;font-weight:600">'+t.name+'</span></span></td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:center;color:var(--t2)">'+tp.length+'x</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right;color:var(--ac);font-weight:700">'+fmt(tRe)+'</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right">'+fmt(tLi)+'</td>' +
+      '<td style="padding:9px 10px;text-align:right">'+irBadge(tIR)+'</td>' +
+    '</tr>';
+  });
+
+  // Altersgruppen fuer diese Plattform
+  var ageRows = '';
+  Object.keys(ALAB).forEach(function(k) {
+    var ap = pp.filter(function(p){ return p.age===k; });
+    if (!ap.length) return;
+    var aRe = Math.round(ap.reduce(function(s,p){ return s+(p.re||0); },0)/ap.length);
+    var aIR = avgIR(ap.filter(function(p){ return p.re>0; }));
+    var c3 = acol(k);
+    ageRows += '<tr style="border-bottom:1px solid var(--b1)">' +
+      '<td style="padding:9px 10px">'+aTag(k)+'</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:center;color:var(--t2)">'+ap.length+'x</td>' +
+      '<td style="font-size:12px;font-family:monospace;padding:9px 10px;text-align:right;color:var(--ac);font-weight:700">'+fmt(aRe)+'</td>' +
+      '<td style="padding:9px 10px;text-align:right">'+irBadge(aIR)+'</td>' +
+    '</tr>';
+  });
+
+  var analyseTables = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px">' +
+    // Formate
+    '<div class="twrap"><div class="tbar2"><div class="ttitle">Formate</div></div>' +
+    '<table><thead><tr><th>Format</th><th style="text-align:center">Posts</th><th style="text-align:right">O Reach</th><th style="text-align:right">O Likes</th><th style="text-align:right">O Saves</th><th style="text-align:right">IR%</th></tr></thead>' +
+    '<tbody>'+fmtRows+'</tbody></table></div>' +
+    // Trainer
+    '<div class="twrap"><div class="tbar2"><div class="ttitle">Trainer</div></div>' +
+    '<table><thead><tr><th>Trainer</th><th style="text-align:center">Posts</th><th style="text-align:right">O Reach</th><th style="text-align:right">O Likes</th><th style="text-align:right">IR%</th></tr></thead>' +
+    '<tbody>'+trRows+'</tbody></table></div>' +
+    // Altersgruppen
+    '<div class="twrap"><div class="tbar2"><div class="ttitle">Altersgruppen</div></div>' +
+    '<table><thead><tr><th>Gruppe</th><th style="text-align:center">Posts</th><th style="text-align:right">O Reach</th><th style="text-align:right">IR%</th></tr></thead>' +
+    '<tbody>'+ageRows+'</tbody></table></div>' +
+  '</div>';
+
+  el.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">' +
+      '<span style="background:'+c2+'22;color:'+c2+';font-size:11px;font-weight:700;font-family:monospace;padding:4px 12px;border-radius:6px">'+pl.toUpperCase()+'</span>' +
+      '<h2 style="font-size:18px;font-weight:800">'+pl+' Auswertung</h2>' +
+    '</div>' +
+    kpis + analyseTables + topTable;
 }
 
 function sc(lbl, val, sub, style) {
@@ -1433,7 +1760,7 @@ function toast(msg, isErr) {
 }
 
 // GOOGLE SHEETS INTEGRATION
-var GS_URL = '';
+var GS_URL = 'https://script.google.com/macros/s/AKfycbzskoXeomsiVabjOTKjRZbtMLGaN0rSWq_bJCCmZQYb7JLeULuFWi-q30q_-ixB3cka/exec';
 var GS_STORAGE_KEY = 'kks_gs_url';
 
 function loadGsUrl() {
